@@ -5,8 +5,8 @@ import { breakBit, Checker, CouldNotCheck, loadTest, time, type Result } from "@
 import { useShine } from "@/lib/light.ts";
 import { Flower } from "@/ui/Flower.tsx";
 
-/** On a phone the flower is often scrolled away when a button is pressed. Bring it back, but keep the line with the result on the screen. */
-function showFlower(hero: HTMLElement | null) {
+/** On a phone the logo is often scrolled away when a button is pressed. Bring it back, but keep the line with the result on the screen. */
+function showLogo(hero: HTMLElement | null) {
   const top = hero?.querySelector(".hero-art")?.getBoundingClientRect(), line = hero?.querySelector(".live")?.getBoundingClientRect(); if (!top || !line) return;
   const by = Math.max(top.top - 12, line.bottom + 90 - innerHeight); // 90: a second line of text and the browser's own bar
   if (by < 0) scrollBy({ top: by, behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "instant" : "smooth" });
@@ -17,7 +17,7 @@ export function Proof({ title, children }: { title: string; children?: React.Rea
   const [busy, setBusy] = useState(false), [out, setOut] = useState<Out | null>(null), checker = useRef<Checker>(undefined), run = useRef(0), hero = useRef<HTMLElement>(null);
   useEffect(() => () => { run.current++; checker.current?.stop(); }, []);
   const go = async (broken: boolean) => {
-    const mine = ++run.current, live = () => run.current === mine; checker.current ??= new Checker(); setBusy(true); showFlower(hero.current);
+    const mine = ++run.current, live = () => run.current === mine; checker.current ??= new Checker(); setBusy(true); showLogo(hero.current);
     try {
       const input = await loadTest("key-switch-vector0"), c = broken ? breakBit(input.proof, Math.floor(Math.random() * input.proof.length)) : null;
       const result = await checker.current.check(c ? { ...input, proof: c.proof } : input);

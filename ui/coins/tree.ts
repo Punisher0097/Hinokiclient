@@ -5,9 +5,9 @@ export type Spot = { x: number; y: number; size: number; root: number; ok: boole
 /** The same number for the same seed, so the tree looks the same on every visit. */
 const dice = (seed: number) => () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
 function bark() {
-  const c = document.createElement("canvas"), W = 256, H = 1024; c.width = W; c.height = H; const g = c.getContext("2d")!, r = dice(7); g.fillStyle = "#8d6547"; g.fillRect(0, 0, W, H);
-  // Hinoki bark is red-brown and peels in long strips along the wood.
-  for (let i = 0; i < 1500; i++) { const x = r() * W, y = r() * H, l = 40 + r() * 260, v = r(); g.strokeStyle = v < 0.5 ? `rgba(58,34,20,${0.1 + r() * 0.34})` : v < 0.85 ? `rgba(190,140,104,${0.08 + r() * 0.24})` : `rgba(120,128,92,${r() * 0.2})`; g.lineWidth = 0.6 + r() * 2.6; const k = (r() - 0.5) * 12; for (const [a, b] of [[0, 0], [-W, 0], [W, 0], [0, -H]]) { g.beginPath(); g.moveTo(x + a, y + b); g.bezierCurveTo(x + a + k, y + b + l * 0.3, x + a - k, y + b + l * 0.6, x + a + k * 0.4, y + b + l); g.stroke(); } }
+  const c = document.createElement("canvas"), W = 256, H = 1024; c.width = W; c.height = H; const g = c.getContext("2d")!, r = dice(7); g.fillStyle = "#d9c3a4"; g.fillRect(0, 0, W, H);
+  // Pale bark that peels in long strips along the wood.
+  for (let i = 0; i < 1500; i++) { const x = r() * W, y = r() * H, l = 40 + r() * 260, v = r(); g.strokeStyle = v < 0.5 ? `rgba(110,76,44,${0.05 + r() * 0.16})` : v < 0.85 ? `rgba(255,255,255,${0.08 + r() * 0.24})` : `rgba(200,150,100,${r() * 0.16})`; g.lineWidth = 0.6 + r() * 2.6; const k = (r() - 0.5) * 12; for (const [a, b] of [[0, 0], [-W, 0], [W, 0], [0, -H]]) { g.beginPath(); g.moveTo(x + a, y + b); g.bezierCurveTo(x + a + k, y + b + l * 0.3, x + a - k, y + b + l * 0.6, x + a + k * 0.4, y + b + l); g.stroke(); } }
   const t = new CanvasTexture(c); t.wrapS = t.wrapT = RepeatWrapping; t.colorSpace = SRGBColorSpace; t.anisotropy = 8; return t;
 }
 function limb(points: Vector3[], radius: (t: number) => number, seed: number, long = 40, round = 14) {
@@ -18,7 +18,7 @@ function limb(points: Vector3[], radius: (t: number) => number, seed: number, lo
 }
 /** One petal, 1 high: cupped, with a notch at the tip, darker at its foot. */
 function petal() {
-  const N = 12, M = 14, pos: number[] = [], col: number[] = [], index: number[] = [], foot = new Color("#d8487f"), mid = new Color("#f489b0"), tip = new Color("#ffd3e2"), c = new Color();
+  const N = 12, M = 14, pos: number[] = [], col: number[] = [], index: number[] = [], foot = new Color("#a63f04"), mid = new Color("#f98a2e"), tip = new Color("#ffe0c2"), c = new Color();
   for (let i = 0; i <= N; i++) { const t = i / N, wide = 0.37 * Math.pow(Math.sin(Math.PI * Math.min(0.96, 0.1 + t * 0.8)), 0.8) * (t > 0.86 ? 1 - (t - 0.86) * 2.6 : 1); for (let j = 0; j <= M; j++) { const s = (j / M) * 2 - 1, notch = t * t * t * t * 0.12 * (1 - Math.min(1, Math.abs(s) * 2.6)); pos.push(s * wide, 0.2 + t * 0.8 - notch, 0.2 * s * s * wide * 2.4 + 0.2 * t * t - 0.05 + 0.012 * Math.sin(s * 9) * t); c.copy(foot).lerp(mid, Math.min(1, t * 1.9)).lerp(tip, Math.max(0, t - 0.45) * 1.5); if (Math.abs(s) < 0.09) c.lerp(foot, 0.16 * (1 - t)); col.push(c.r, c.g, c.b); } }
   for (let i = 0; i < N; i++) for (let j = 0; j < M; j++) { const q = i * (M + 1) + j; index.push(q, q + 1, q + M + 1, q + 1, q + M + 2, q + M + 1); }
   const g = new BufferGeometry(); g.setAttribute("position", new BufferAttribute(new Float32Array(pos), 3)); g.setAttribute("color", new BufferAttribute(new Float32Array(col), 3)); g.setIndex(index); g.computeVertexNormals(); return g;
@@ -27,10 +27,10 @@ export type Tree = { set: (spots: Spot[], line: (x: number) => number, thick: (x
 /** Throws where WebGL is missing; the page then keeps its flat branch. `place` gets the shift of every blossom when the tree turns. */
 export function plant(canvas: HTMLCanvasElement, w: number, h: number, still: boolean, place: (at: [number, number][]) => void): Tree {
   const W = w + PAD * 2, H = h + PAD * 2, r = new WebGLRenderer({ canvas, alpha: true, antialias: true }); r.setPixelRatio(Math.min(2, devicePixelRatio)); r.setSize(W, H, false); r.shadowMap.enabled = true; r.shadowMap.type = PCFShadowMap; r.shadowMap.autoUpdate = false;
-  const far = H / 2 / Math.tan((13 * Math.PI) / 180), cam = new PerspectiveCamera(26, W / H, far * 0.5, far * 1.6), scene = new Scene(), all = new Group(); cam.position.z = far; scene.add(all, new HemisphereLight("#fff6ee", "#b98f74", 2.1));
-  const sun = new DirectionalLight("#fff1dc", 3.1); sun.position.set(-W * 0.32, H * 0.62, 620); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -W * 0.62, right: W * 0.62, top: H * 0.75, bottom: -H * 0.75, near: 10, far: 2400 }); sun.shadow.radius = 5; sun.shadow.normalBias = 1.2; scene.add(sun);
-  const wall = new Mesh(new PlaneGeometry(W * 1.3, H * 1.3), new ShadowMaterial({ color: "#5b3a2c", opacity: 0.17 })); wall.position.z = -46; wall.receiveShadow = true; scene.add(wall);
-  const skin = bark(), wood = new MeshStandardMaterial({ map: skin, bumpMap: skin, bumpScale: 3.2, roughness: 0.92 }), pink = new MeshStandardMaterial({ vertexColors: true, side: DoubleSide, roughness: 0.62, emissive: "#ff9cbd", emissiveIntensity: 0.1 }), green = new MeshStandardMaterial({ color: "#7f9c33", roughness: 0.7 }), leaf = petal(), bud = new SphereGeometry(1, 10, 8); leaf.deleteAttribute("uv");
+  const far = H / 2 / Math.tan((13 * Math.PI) / 180), cam = new PerspectiveCamera(26, W / H, far * 0.5, far * 1.6), scene = new Scene(), all = new Group(); cam.position.z = far; scene.add(all, new HemisphereLight("#ffffff", "#d9bf9f", 2.1));
+  const sun = new DirectionalLight("#fff6ea", 3.1); sun.position.set(-W * 0.32, H * 0.62, 620); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -W * 0.62, right: W * 0.62, top: H * 0.75, bottom: -H * 0.75, near: 10, far: 2400 }); sun.shadow.radius = 5; sun.shadow.normalBias = 1.2; scene.add(sun);
+  const wall = new Mesh(new PlaneGeometry(W * 1.3, H * 1.3), new ShadowMaterial({ color: "#4a3220", opacity: 0.17 })); wall.position.z = -46; wall.receiveShadow = true; scene.add(wall);
+  const skin = bark(), wood = new MeshStandardMaterial({ map: skin, bumpMap: skin, bumpScale: 3.2, roughness: 0.6 }), pink = new MeshStandardMaterial({ vertexColors: true, side: DoubleSide, roughness: 0.34, emissive: "#ff9a4a", emissiveIntensity: 0.1 }), green = new MeshStandardMaterial({ color: "#f0ab2e", roughness: 0.7 }), leaf = petal(), bud = new SphereGeometry(1, 10, 8); leaf.deleteAttribute("uv");
   let spots: Spot[] = [], petals: InstancedMesh | null = null, trees: Object3D[] = [], over = -1, frame = 0, born = 0, tx = 0, ty = 0, gone = false; let grow: number[] = []; const X = (x: number) => x - w / 2, Y = (y: number) => h / 2 - y, o = new Object3D(), v = new Vector3();
   const clear = () => { for (const t of trees) { all.remove(t); (t as Mesh).geometry.dispose(); } trees = []; if (petals) { all.remove(petals); petals.dispose(); petals = null; } };
   const draw = () => { frame = 0; if (gone) return; const now = performance.now(); let more = false;

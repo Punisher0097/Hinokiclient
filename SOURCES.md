@@ -14,7 +14,7 @@
 
 Structure only, no code taken: [Currency Swap](https://21st.dev/@emiralbayrak038/components/currency-swap) and [Swap Ticket](https://21st.dev/@ssychui/components/swap-ticket) on 21st.dev, for the two stacked fields with a round button between them.
 
-The look of the whole site follows the free design [Petalyx](https://motionsites.ai/?prompt=petalyx) by MotionSites: layout of the start page, colours, valley, clouds, tree, night. We wrote the code ourselves. The smooth wheel is [Lenis](https://github.com/darkroomengineering/lenis), MIT.
+The look of the site was inspired by the free design [Vaultshield](https://motionsites.ai/design/vaultshield) by MotionSites: a warm beige studio, navy letters on the left, one bright button, glossy coins on a clear rail. We used only its public preview. Code, pictures and film are our own. The smooth wheel is [Lenis](https://github.com/darkroomengineering/lenis), MIT.
 
 ## Programs and services
 
@@ -30,8 +30,9 @@ The look of the whole site follows the free design [Petalyx](https://motionsites
 
 ## Artwork
 
-Banner and logo come from the project owner: `art/banner.jpg`, `art/logo.jpg`, and since 30 December 2026 the glass flower `art/flower.webp`, which is the logo now.
-The valley (picture and film), the clouds, the tree and the night come with the free MotionSites design Petalyx. They are kept in `public/art/`, made smaller. The answers of a check show the same logo, cut into petals and Z.
+Banner and logo come from the project owner: `art/banner.jpg`, `art/logo.jpg`, and since 30 December 2026 the glass flower `art/flower.webp`. The logo now is `art/rosette.webp`: the same flower in amber and hinoki wood, with a gold Z.
+`scripts/art/logo.py` cuts it out and makes every size. The answers of a check show the same logo, whole or in pieces.
+The scene of the start page, the room, the rolling logos and the stack are our own 3D model, rendered with Blender: `scripts/art/scene.py` and `scripts/art/props.py`.
 
 ## Fonts
 

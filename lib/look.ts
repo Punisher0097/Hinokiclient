@@ -1,9 +1,9 @@
-// The look: a cherry blossom valley under a white sky. Olive is for buttons, lime for the live numbers, green only for valid, red only for invalid.
+// The look: a warm grey studio, white machines and logos as coins. Orange is for buttons, peach for soft areas, green only for valid and up, red only for invalid and down.
 export const look: Record<`--${string}`, string> = {
-  "--bg": "#ffffff", "--ink": "#121410", "--muted": "#555b4b", "--accent": "#4d6a10", "--on-accent": "#f6faea", "--gold": "#f2ac1f", "--on-gold": "#201302", "--test": "#87540a",
-  "--green": "#6f9a0c", "--lime": "#b4cd52", "--pill": "#e7efcf", "--petal": "#ee5f92",
-  "--valid": "#1b7a35", "--invalid": "#c42a18",
-  "--glass": "rgb(255 255 255 / .88)", "--solid": "#ffffff", "--field": "#f5f7ee", "--line": "rgb(40 54 12 / .15)", "--edge": "rgb(255 255 255 / .8)", "--tint": "rgb(77 106 16 / .09)",
+  "--bg": "#e7e0d6", "--ink": "#192837", "--muted": "#4c5968", "--accent": "#c24a06", "--on-accent": "#ffffff", "--gold": "#f0ab2e", "--on-gold": "#291b02", "--test": "#7d4a07",
+  "--green": "#1f9d63", "--peach": "#ffd2ad", "--pill": "#ffe9d6", "--petal": "#d0325a",
+  "--valid": "#14713a", "--invalid": "#b3123a",
+  "--glass": "rgb(255 255 255 / .9)", "--solid": "#ffffff", "--field": "#f4f1ec", "--line": "rgb(25 40 55 / .14)", "--edge": "rgb(255 255 255 / .85)", "--tint": "rgb(194 74 6 / .08)",
   "--display": "var(--f-body)", "--body": "var(--f-body)",
-  "--r": "22px", "--r-s": "14px",
+  "--r": "24px", "--r-s": "14px",
 };

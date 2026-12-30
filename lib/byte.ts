@@ -24,7 +24,7 @@ export function cleanName(x: unknown): { name: string } | { bad: string } {
 }
 export type Ask = { domain: string; wallet: string; name: string; n: number; bit: number; nonce: string; until: string };
 /** The text that the wallet shows and signs. */
-export const letter = (a: Ask) => `Hinoki Client: put my name on the byte board.
+export const letter = (a: Ask) => `Hinoki Terminal: put my name on the byte board.
 
 Domain: ${a.domain}
 Wallet: ${a.wallet}

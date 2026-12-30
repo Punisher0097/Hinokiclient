@@ -1,4 +1,4 @@
-# Hinoki Client
+# Hinoki Terminal
 
 > The ZEC terminal built for the quantum era: swap, trade, launch, bridge, and check Hinoki proofs in the browser. Hinoki is a candidate proof system for a future Zcash upgrade.
 

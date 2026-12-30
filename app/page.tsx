@@ -7,7 +7,7 @@ import { Proof } from "@/ui/Proof.tsx";
 import { Quantum } from "@/ui/Quantum.tsx";
 import { Scroll } from "@/ui/Scroll.tsx";
 import { Tools, type Tool } from "@/ui/Tools.tsx";
-import { Panes, Valley, Words } from "@/ui/Valley.tsx";
+import { Stage, Words } from "@/ui/Stage.tsx";
 export const revalidate = 60;
 const tools: Tool[] = [
   { href: "/check", name: "Check", text: "Read a Zcash address and see what it gives away, or open a proof file. Nothing is sent anywhere.", go: "Open Check", stage: features.check, sign: "check" },
@@ -18,14 +18,14 @@ const tools: Tool[] = [
 export default function Home() {
   const notes = changes().flatMap((c) => c.points.map((p) => ({ ...p, date: c.date }))).slice(0, 5);
   return <>
-    <section className="walk" data-scene="pin"><div className="hero"><Valley /><Panes />
+    <section className="walk" data-scene="pin"><div className="hero"><Stage />
       <Pins notes={notes} road={road} />
-      <div className="hero-text"><h1><Words text={site.headline} strong={site.strong} /></h1><p className="sub">{site.subline}</p>
+      <div className="hero-text"><h1><Words text={site.headline} /></h1><p className="sub">{site.subline}</p>
         <div className="row"><a className="btn main" href="/check">Check a proof</a><a className="btn" href="/how">How Hinoki works</a></div></div>
       <div className="now"><h2>The way to quantum-safe proofs</h2><Quantum /></div></div></section>
-    <section className="night" data-scene="enter"><div className="night-sky"><img src="/art/night.webp" srcSet="/art/night-s.webp 1200w, /art/night.webp 1920w" sizes="(max-width: 860px) 240vw, 100vw" width="1920" height="823" alt="" loading="lazy" /></div>
+    <section className="room" data-scene="enter"><div className="room-3d"><img src="/art/room.webp" srcSet="/art/room-s.webp 1200w, /art/room.webp 1920w" sizes="(max-width: 860px) 240vw, 100vw" width="1920" height="860" alt="" loading="lazy" /></div>
       <Proof title="Check the proofs yourself"><p>Press the button and the original Hinoki verifier runs on your device. Then change one bit and watch it fail. <a href="/check">Open your own proof</a> or <a href="/byte">pick your byte</a>. <a href="/nu9#why">Why payments need proofs</a></p></Proof></section>
-    <section className="walk do-walk" data-scene="pin"><div className="do"><div className="do-top"><img className="do-cloud" src="/art/cloud-a.webp" width="800" height="314" alt="" loading="lazy" /><h2 data-words><Words text="And tools for your ZEC" /></h2><img className="tree" src="/art/tree.webp" width="820" height="1058" alt="" loading="lazy" /></div><Tools items={tools} /></div></section>
+    <section className="walk do-walk" data-scene="pin"><div className="do"><div className="do-top"><img className="do-coin" src="/art/coin-b.webp" width="360" height="360" alt="" loading="lazy" /><h2 data-words><Words text="And tools for your ZEC" /></h2><img className="pile" src="/art/stack.webp" width="820" height="820" alt="" loading="lazy" /></div><Tools items={tools} /></div></section>
     <Scroll />
   </>;
 }

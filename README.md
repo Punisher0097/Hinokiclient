@@ -1,4 +1,4 @@
-# Hinoki Client
+# Hinoki Terminal
 
 Quantum-safe proofs for Zcash, checked by you. Hinoki is a candidate for quantum-safe proofs in Zcash, and this site runs its original verifier in your browser. The tools for ZEC (swap, trade, launch) support that.
 

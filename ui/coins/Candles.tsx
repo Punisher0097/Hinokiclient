@@ -15,7 +15,7 @@ export function Candles({ mint, pool, symbol, price, onPrice }: { mint: string; 
     let gone = false;
     import("lightweight-charts").then(({ createChart, CandlestickSeries, HistogramSeries, CrosshairMode }) => {
       if (gone || !box.current) return; const font = getComputedStyle(document.body).fontFamily;
-      const c = createChart(box.current, { autoSize: true, layout: { background: { color: "transparent" }, textColor: "#555b4b", fontFamily: font, fontSize: 12 }, grid: { vertLines: { visible: false }, horzLines: { color: "rgba(40,54,12,.08)" } }, crosshair: { mode: CrosshairMode.Magnet, vertLine: { color: "rgba(77,106,16,.5)", labelBackgroundColor: look["--accent"] }, horzLine: { color: "rgba(77,106,16,.5)", labelBackgroundColor: look["--accent"] } },
+      const c = createChart(box.current, { autoSize: true, layout: { background: { color: "transparent" }, textColor: "#4c5968", fontFamily: font, fontSize: 12 }, grid: { vertLines: { visible: false }, horzLines: { color: "rgba(25,40,55,.08)" } }, crosshair: { mode: CrosshairMode.Magnet, vertLine: { color: "rgba(194,74,6,.5)", labelBackgroundColor: look["--accent"] }, horzLine: { color: "rgba(194,74,6,.5)", labelBackgroundColor: look["--accent"] } },
         rightPriceScale: { borderVisible: false, scaleMargins: { top: 0.08, bottom: 0.24 } }, timeScale: { borderVisible: false, timeVisible: true, rightOffset: 3, minBarSpacing: 1.5, tickMarkFormatter: (t: UTCTimestamp, type: number) => type < 3 ? new Date(t * 1000).toLocaleDateString("en-GB", { day: "numeric", month: "short" }) : local(t, false) }, localization: { priceFormatter: small, timeFormatter: (t: UTCTimestamp) => local(t, true) }, handleScroll: { vertTouchDrag: false } });
       const v = c.addSeries(HistogramSeries, { priceScaleId: "", priceFormat: { type: "volume" }, lastValueVisible: false, priceLineVisible: false }); v.priceScale().applyOptions({ scaleMargins: { top: 0.84, bottom: 0 } });
       const k = c.addSeries(CandlestickSeries, { upColor: UP, downColor: DOWN, wickUpColor: UP, wickDownColor: DOWN, borderVisible: false, priceFormat: { type: "custom", formatter: small, minMove: 1e-14 } });
@@ -25,7 +25,7 @@ export function Candles({ mint, pool, symbol, price, onPrice }: { mint: string; 
   }, []);
   useEffect(() => {
     const h = chart.current; if (!ready || !h) return; const key = `${mint} ${step}`;
-    h.k.setData((list ?? []).map(([t, open, high, low, close]) => ({ time: t as UTCTimestamp, open, high, low, close }))); h.v.setData((list ?? []).map(([t, open, , , close, value]) => ({ time: t as UTCTimestamp, value, color: close >= open ? "rgba(111,154,12,.32)" : "rgba(238,95,146,.32)" })));
+    h.k.setData((list ?? []).map(([t, open, high, low, close]) => ({ time: t as UTCTimestamp, open, high, low, close }))); h.v.setData((list ?? []).map(([t, open, , , close, value]) => ({ time: t as UTCTimestamp, value, color: close >= open ? "rgba(31,157,99,.32)" : "rgba(208,50,90,.32)" })));
     if (list?.length && shown.current !== key) { shown.current = key; h.k.priceScale().applyOptions({ autoScale: true }); const n = Math.max(24, Math.floor(box.current!.clientWidth / 9)); if (list.length <= n) h.c.timeScale().fitContent(); else h.c.timeScale().setVisibleLogicalRange({ from: list.length - n, to: list.length + 3 }); }
   }, [ready, list, mint, step]);
   const close = list?.at(-1)?.[4], old = !!close && (close / price > 1.25 || close / price < 0.8); useEffect(() => { if (close && !old) onPrice({ mint, price: close }); }, [close, old, mint, onPrice]);

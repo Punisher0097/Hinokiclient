@@ -84,7 +84,7 @@ export const forgetBoard = () => { old0 = null; };
 export async function alarm(n: number, bit: number, browser: boolean, server: boolean | null) {
   console.error("ALARM accepted change", JSON.stringify({ n, bit, browser, server })); let fresh = true;
   try { const sql = await db(); fresh = (await sql`insert into alarms ${sql({ n, bit, browser, server })} on conflict (n, bit) do nothing returning id`).length > 0; } catch { /* the log and the message still say it */ }
-  const to = process.env.ALERT_WEBHOOK_URL, text = `Hinoki Client: a changed proof was accepted. Byte ${n}, bit ${bit}. Browser: ${browser ? "accepted" : "rejected"}. Our server: ${server === null ? "could not check" : server ? "accepted" : "rejected"}.`;
+  const to = process.env.ALERT_WEBHOOK_URL, text = `Hinoki Terminal: a changed proof was accepted. Byte ${n}, bit ${bit}. Browser: ${browser ? "accepted" : "rejected"}. Our server: ${server === null ? "could not check" : server ? "accepted" : "rejected"}.`;
   if (fresh && to) await fetch(to, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ content: text, text }), signal: AbortSignal.timeout(5000) }).catch(() => console.error("alert was not delivered"));
 }
 /** A browser says that a change was accepted. Our server checks it at once. A claim that our server does not confirm is kept too, but only the first fifty. */

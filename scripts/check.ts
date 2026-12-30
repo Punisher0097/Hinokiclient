@@ -4,7 +4,7 @@ import { site } from "../site.config.ts";
 const bad: string[] = [], hand: string[] = []; const need = (ok: unknown, m: string) => { if (!ok) bad.push(m); };
 need(site.domain === "www.hinokiclient.xyz", "domain is wrong");
 need((readFileSync(new URL("../public/llms.txt", import.meta.url), "utf8").match(/\]\(https:\/\/[^/)]+/g) ?? []).every((l) => l === `](https://${site.domain}`), "llms.txt names another domain");
-need(site.x === "https://x.com/HinokiClient", "X link is wrong");
+need(site.x === "https://x.com/Hinokiterminal", "X link is wrong");
 need(site.launched, "launched is still false (search engines stay away)");
 const root = new URL("../", import.meta.url), parts = existsSync(new URL("SOURCES.json", root)) ? JSON.parse(readFileSync(new URL("SOURCES.json", root), "utf8")) as { part: string }[] : [];
 const walk = (d: string): string[] => existsSync(new URL(d, root)) ? readdirSync(new URL(d, root), { withFileTypes: true }).flatMap((e) => e.isDirectory() ? (e.name === "parts" ? [] : walk(`${d}${e.name}/`)) : [`${d}${e.name}`]) : [];

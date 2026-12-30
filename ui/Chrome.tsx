@@ -50,7 +50,7 @@ export function Chrome({ children }: { children: React.ReactNode }) {
 
   return (
     <>
-      <div className="sky" data-home={active === "/"} aria-hidden="true"><img className="cloud-a" src="/art/cloud-a.webp" width="800" height="314" alt="" /><img className="cloud-b" src="/art/cloud-b.webp" width="800" height="326" alt="" /></div>
+      <div className="drift" data-home={active === "/"} aria-hidden="true"><img className="coin-l" src="/art/coin-a.webp" width="360" height="360" alt="" /><img className="coin-r" src="/art/coin-b.webp" width="360" height="360" alt="" /></div>
       <a className="skip" href="#main">Skip to content</a>
       <header className="top">
         <a className="brand" href="/" aria-label={`${site.name}, start page`}><Mark state={light} /><span>{site.name}</span></a>

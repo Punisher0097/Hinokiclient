@@ -1,9 +1,9 @@
 "use client";
-// All 55,350 bytes of the test proof as one picture. Every cell has the tone of its real byte, and tested bytes bloom in pink.
+// All 55,350 bytes of the test proof as one picture. Every cell has the tone of its real byte, and tested bytes light up in orange.
 // The light under the pointer follows React Bits, CursorGrid (smooth falloff, hold, fade), rewritten for a plain canvas. https://reactbits.dev
 import { useEffect, useRef, useState } from "react";
 import { hex, isLit, num, TOTAL } from "@/lib/byte.ts";
-const PINK = "#ee5f92", OLIVE = "77,106,16", REACH = 6, HOLD = 90, FADE = 520, NEAR = 15;
+const HOT = "#c24a06", CELL = "25,40,55", REACH = 6, HOLD = 90, FADE = 520, NEAR = 15;
 type Props = { proof: Uint8Array | null; lit: Uint8Array | null; at: number | null; flash: { n: number; ok: boolean; key: number } | null; onPick: (n: number, lit: boolean) => void };
 
 export function ByteMap({ proof, lit, at, flash, onPick }: Props) {
@@ -22,16 +22,16 @@ export function ByteMap({ proof, lit, at, flash, onPick }: Props) {
   }, []);
   useEffect(() => { // the still layer: drawn once, and again only when somebody lights a new byte
     if (!cols) return; const c = base.current!, g = c.getContext("2d")!, k = size.current.cols, px = c.width / k; g.clearRect(0, 0, c.width, c.height);
-    if (proof) { for (let v = 0; v < 16; v++) { g.fillStyle = `rgba(${OLIVE},${0.05 + v * 0.034})`; g.beginPath(); for (let i = 0; i < TOTAL; i++) if (proof[i] >> 4 === v) g.rect((i % k) * px, Math.floor(i / k) * px, px - 1, px - 1); g.fill(); } }
-    if (lit) { const r = Math.max(px * 1.15, 2.4 * (c.width / size.current.w)), many = lit.reduce((s, b) => s + (b ? 1 : 0), 0) > 1500; for (const soft of many ? [false] : [true, false]) { g.fillStyle = soft ? "rgba(238,95,146,.2)" : PINK; g.beginPath(); for (let n = 1; n <= TOTAL; n++) if (isLit(lit, n)) { const x = ((n - 1) % k + 0.5) * px, y = (Math.floor((n - 1) / k) + 0.5) * px, q = many ? px * 0.62 : soft ? r * 2.3 : r; g.moveTo(x + q, y); g.arc(x, y, q, 0, 7); } g.fill(); } }
+    if (proof) { for (let v = 0; v < 16; v++) { g.fillStyle = `rgba(${CELL},${0.05 + v * 0.034})`; g.beginPath(); for (let i = 0; i < TOTAL; i++) if (proof[i] >> 4 === v) g.rect((i % k) * px, Math.floor(i / k) * px, px - 1, px - 1); g.fill(); } }
+    if (lit) { const r = Math.max(px * 1.15, 2.4 * (c.width / size.current.w)), many = lit.reduce((s, b) => s + (b ? 1 : 0), 0) > 1500; for (const soft of many ? [false] : [true, false]) { g.fillStyle = soft ? "rgba(194,74,6,.2)" : HOT; g.beginPath(); for (let n = 1; n <= TOTAL; n++) if (isLit(lit, n)) { const x = ((n - 1) % k + 0.5) * px, y = (Math.floor((n - 1) / k) + 0.5) * px, q = many ? px * 0.62 : soft ? r * 2.3 : r; g.moveTo(x + q, y); g.arc(x, y, q, 0, 7); } g.fill(); } }
   }, [proof, lit, cols]);
   useEffect(() => { // the moving layer: runs only while something moves
     const c = top.current!, g = c.getContext("2d")!, still = matchMedia("(prefers-reduced-motion: reduce)").matches, glow = new Map<number, { v: number; t: number }>(); let raf = 0, last = 0;
     const draw = (t: number) => {
       raf = 0; const { w, h, cell, cols } = size.current, dt = Math.min(50, t - last); last = t; g.clearRect(0, 0, w, h); let more = false;
-      for (const [n, s] of glow) { if (t - s.t > HOLD) s.v -= dt / FADE; if (s.v <= 0) { glow.delete(n); continue; } more = true; const p = cellAt(n), e = s.v * s.v * (3 - 2 * s.v); g.fillStyle = `rgba(${OLIVE},${(e * 0.75).toFixed(3)})`; g.fillRect(p.x - cell / 2, p.y - cell / 2, cell, cell); }
-      rings.current = rings.current.filter((r) => t - r.t < 900); for (const r of rings.current) { more = true; const k = Math.max(0, (t - r.t) / 900), e = 1 - (1 - k) ** 3, p = cellAt(r.n); g.strokeStyle = r.ok ? `rgba(111,154,12,${1 - k})` : `rgba(238,95,146,${1 - k})`; g.lineWidth = 3 * (1 - k) + 0.5; g.beginPath(); g.arc(p.x, p.y, 6 + e * 90, 0, 7); g.stroke(); }
-      const n = now.current.at; if (n) { const p = cellAt(n), s = Math.max(5, cell * 1.6); g.lineWidth = 1; g.strokeStyle = `rgba(${OLIVE},.28)`; g.beginPath(); g.moveTo(0, p.y); g.lineTo(p.x - s, p.y); g.moveTo(p.x + s, p.y); g.lineTo(w, p.y); g.moveTo(p.x, 0); g.lineTo(p.x, p.y - s); g.moveTo(p.x, p.y + s); g.lineTo(p.x, h); g.stroke(); g.lineWidth = 2; g.strokeStyle = "#121410"; g.strokeRect(p.x - s, p.y - s, 2 * s, 2 * s); }
+      for (const [n, s] of glow) { if (t - s.t > HOLD) s.v -= dt / FADE; if (s.v <= 0) { glow.delete(n); continue; } more = true; const p = cellAt(n), e = s.v * s.v * (3 - 2 * s.v); g.fillStyle = `rgba(${CELL},${(e * 0.75).toFixed(3)})`; g.fillRect(p.x - cell / 2, p.y - cell / 2, cell, cell); }
+      rings.current = rings.current.filter((r) => t - r.t < 900); for (const r of rings.current) { more = true; const k = Math.max(0, (t - r.t) / 900), e = 1 - (1 - k) ** 3, p = cellAt(r.n); g.strokeStyle = r.ok ? `rgba(31,157,99,${1 - k})` : `rgba(194,74,6,${1 - k})`; g.lineWidth = 3 * (1 - k) + 0.5; g.beginPath(); g.arc(p.x, p.y, 6 + e * 90, 0, 7); g.stroke(); }
+      const n = now.current.at; if (n) { const p = cellAt(n), s = Math.max(5, cell * 1.6); g.lineWidth = 1; g.strokeStyle = `rgba(${CELL},.28)`; g.beginPath(); g.moveTo(0, p.y); g.lineTo(p.x - s, p.y); g.moveTo(p.x + s, p.y); g.lineTo(w, p.y); g.moveTo(p.x, 0); g.lineTo(p.x, p.y - s); g.moveTo(p.x, p.y + s); g.lineTo(p.x, h); g.stroke(); g.lineWidth = 2; g.strokeStyle = "#192837"; g.strokeRect(p.x - s, p.y - s, 2 * s, 2 * s); }
       if (more) raf = requestAnimationFrame(draw); void cols;
     };
     wake.current = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(draw); } };

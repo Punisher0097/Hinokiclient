@@ -2,14 +2,13 @@
 /** What a feature really does today. LIVE = real networks, DEVNET = Solana's test network, TESTNET = the one of Zcash. */
 export type Stage = "LIVE" | "DEVNET" | "TESTNET" | "NOT AVAILABLE YET";
 export const site = {
-  name: "Hinoki Client",
+  name: "Hinoki Terminal",
   ticker: null as string | null,          // null = placeholder. Fill in only when the coin exists.
   headline: "Quantum-safe proofs for Zcash, checked by you.",
-  strong: "checked by you.",                 // the end of the headline, in olive
   subline: "Hinoki is a candidate for quantum-safe proofs in Zcash. Run its original verifier in your browser.",
   domain: "www.hinokiclient.xyz",         // the address without www leads here
-  ca: "7cyMu1VKSct1HD6fZEZQgHn9TGFV9PDmv9RKjoThpump" as string | null, // null = "CA soon" everywhere. Never put a placeholder address here.
-  x: "https://x.com/HinokiClient",
+  ca: null as string | null, // null = "CA soon" everywhere. Never put a placeholder address here.
+  x: "https://x.com/Hinokiterminal",
   github: "https://github.com/Punisher0097/hinokiclient" as string | null,          // null = no button. Only a link that everybody can open: a private repository answers 404.
   launched: true,                         // false = search engines are told to stay away
   // Hinoki and the proofs come first. The tools for ZEC support them.

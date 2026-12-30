@@ -21,7 +21,7 @@ const run = async ([name, options]) => {
   await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' })); await page.waitForTimeout(500); assert.equal(await ticket(), held ? 0 : 1, name);
   await page.evaluate(() => { const w = document.querySelector('.walk'); scrollTo({ top: w.offsetHeight - innerHeight, behavior: 'instant' }); }); await page.waitForTimeout(500); assert.equal(await ticket(), 1);
   if (held) { const out = await page.evaluate(() => [...document.querySelectorAll('.numbers dl div')].map((d) => d.getBoundingClientRect()).filter((r) => r.left < 0 || r.right > innerWidth || r.top < 60 || r.bottom > innerHeight).length); assert.equal(out, 0, `${name}: a ticket is off the screen`); }
-  if (name !== 'calm') { await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' })); await page.waitForTimeout(900); assert.equal(await page.locator('.valley video').count(), 1); } else assert.equal(await page.locator('.valley video').count(), 0);
+  if (name !== 'calm') { await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' })); await page.waitForTimeout(900); assert.equal(await page.locator('.stage-3d video').count(), 1); } else assert.equal(await page.locator('.stage-3d video').count(), 0);
   await page.click('.hero .row >> text="Check a proof"'); await page.waitForURL('**/check');
   assert.deepEqual(problems, []); console.log('ok', name, 'shift', shift[0].toFixed(4)); await context.close();
 };

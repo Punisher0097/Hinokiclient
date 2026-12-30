@@ -43,7 +43,7 @@ const THEMES: Record<'dark' | 'light', Palette> = {
     surface: 'var(--surface)', // restyled: the site's own colours
     border: 'var(--line)',
     shadow: 'none',
-    light: '#b4cd52',
+    light: '#ffd2ad',
     fill: 1,
     edge: 1
   },

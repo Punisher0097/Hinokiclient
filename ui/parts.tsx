@@ -21,11 +21,11 @@ export function VerifierFacts() {
   </dl>;
 }
 
-/** The mechanic in three pictures, the same flower as the live one. */
+/** The mechanic in three pictures, the same logo as the live one. */
 const PICTURES: { look: Look; title: string; text: string }[] = [
   { look: "open", title: "Not checked", text: "The flower waits. Nobody has checked this proof here yet." },
   { look: "valid", title: "Valid", text: "The verifier accepts the proof. A green ring closes." },
-  { look: "invalid", title: "Rejected", text: "The verifier rejects the proof. The glass breaks." },
+  { look: "invalid", title: "Rejected", text: "The verifier rejects the proof. The flower breaks." },
 ];
 export const Mechanic = () => <figure className="mechanic"><ul>{PICTURES.map((p) => <li key={p.look} data-look={p.look}><Flower look={p.look} still /><h2>{p.title}</h2><p>{p.text}</p></li>)}</ul><figcaption className="note">Illustration. The verifier gives only its answer, so the flower shows no steps in between.</figcaption></figure>;
 
