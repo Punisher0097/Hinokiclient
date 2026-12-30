@@ -5,7 +5,7 @@ import { breakBit, Checker, CouldNotCheck, loadTest, type Input } from "@/lib/ch
 import { DAILY, hex, isBit, isByte, isLit, isRef, num, onX, pair, post, TEST, took, TOTAL, type Board, type Entry } from "@/lib/byte.ts";
 import { useShine } from "@/lib/light.ts"; import { call, fromText, toText, words } from "@/lib/send.ts"; import { signText } from "@/lib/wallets.ts";
 import { Copy } from "@/ui/Copy.tsx"; import { Flower } from "@/ui/Flower.tsx"; import { NumberTicker } from "@/ui/parts/magicui/number-ticker.tsx"; import { useWallet, WalletBox } from "@/ui/wallet.tsx";
-import { ByteMap } from "./Map.tsx"; import { ago, Tables } from "./Tables.tsx";
+import { ByteMap } from "./Map.tsx"; import { Shout } from "./Shout.tsx"; import { ago, Tables } from "./Tables.tsx";
 type Out = { n: number | null; bit: number; from: number; to: number; accepted: boolean; ms: number }; type Me = { name: string; code: string; bytes: number; scouted: number };
 const KEY = "hinoki.ref", random = (most: number) => crypto.getRandomValues(new Uint32Array(1))[0] % most; // the last few numbers are more likely by less than one in ten thousand
 const STEP = { download: "Loading the verifier", key: "Preparing the verifying key", verify: "Checking the proof" } as const;
@@ -48,6 +48,7 @@ export function Byte() {
       <section className="card byte-map-card" aria-label="The map"><div className="byte-goal"><p className="byte-big" aria-live="off"><b>{open ? <NumberTicker value={tested} /> : "–"}</b> of {num(TOTAL)} bytes tested</p><p className="note">{open ? "Every pink byte was tested by somebody who signed for it, or replied on X." : board && !board.open ? board.why : "Loading the board…"}</p></div>
         <ByteMap proof={input?.proof ?? null} lit={lit} at={valid ? n : null} flash={flash} onPick={choose} />
         <p className="byte-seen" role="status">{!valid ? "Tap the map to choose a byte. This is the real proof: darker cells hold higher values." : seen?.entry ? <>Byte {num(n)} was tested first by <b>{seen.entry.name}</b> <span className="byte-tag">{seen.entry.via ? <a href={seen.entry.via} target="_blank" rel="noreferrer nofollow">via X</a> : seen.entry.who}</span>, {ago(seen.entry.at)}. <a href={`/byte/${seen.entry.id}`}>See the result</a></> : seen?.hidden ? `Byte ${num(n)} is tested. The entry is hidden.` : isLit(lit, n) ? `Byte ${num(n)} is tested.` : open ? `Byte ${num(n)} is still free.` : `Byte ${num(n)} is chosen.`}</p></section>
+      <Shout board={open} />
       <Tables board={board} />
     </div>
     <div className="desk-side">

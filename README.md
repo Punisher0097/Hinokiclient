@@ -60,6 +60,6 @@ We did not write any of the cryptography.
 - `/byte`: flip one bit of the official test proof. Rules in `lib/byte.ts`, the server's own check in `lib/oracle.ts`, the board in `lib/board.ts`, the tables in `lib/db.ts`.
 - `/byte/[id]`: one result with its picture (`lib/cards.tsx`). Without a login the address is byte and bit, like `/byte/27314-5`.
 - `/admin`: replies from X, hiding, CSV and the weekly picture. Needs `ADMIN_PASSWORD`.
-- `/nu9`: status in `nu9.config.ts`, weekly notes in `content/nu9`. Copy `_template.md`. A point without a title or a source stops the build. The five newest points hang on the pinboard of the start page.
+- `/nu9`: status and the steps to NU9 in `nu9.config.ts` (set `done` when a step is done), weekly notes in `content/nu9`. Copy `_template.md`. A point without a title or a source stops the build. The five newest points hang on the pinboard of the start page.
 - `/launched`: coins that were built here and exist on Solana.
 - Tests with a real Postgres: `TEST_DATABASE_URL=postgres://… npm test` and `tests/byte.e2e.mjs`. The database is emptied, so its name has to contain "test".
