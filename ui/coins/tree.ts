@@ -1,0 +1,54 @@
+// The branch and its petals in 3D (three.js, MIT). One unit is one pixel at the depth of the branch, so the coins above it stay normal links in the page.
+import { BufferAttribute, BufferGeometry, CanvasTexture, CatmullRomCurve3, Color, DirectionalLight, DoubleSide, Group, HemisphereLight, InstancedMesh, Mesh, MeshStandardMaterial, Object3D, PCFShadowMap, PerspectiveCamera, PlaneGeometry, RepeatWrapping, Scene, ShadowMaterial, SphereGeometry, SRGBColorSpace, Vector3, WebGLRenderer } from "three";
+export const PAD = 17, DEPTH = 26;
+export type Spot = { x: number; y: number; size: number; root: number; ok: boolean[] };
+/** The same number for the same seed, so the tree looks the same on every visit. */
+const dice = (seed: number) => () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+function bark() {
+  const c = document.createElement("canvas"), W = 256, H = 1024; c.width = W; c.height = H; const g = c.getContext("2d")!, r = dice(7); g.fillStyle = "#8d6547"; g.fillRect(0, 0, W, H);
+  // Hinoki bark is red-brown and peels in long strips along the wood.
+  for (let i = 0; i < 1500; i++) { const x = r() * W, y = r() * H, l = 40 + r() * 260, v = r(); g.strokeStyle = v < 0.5 ? `rgba(58,34,20,${0.1 + r() * 0.34})` : v < 0.85 ? `rgba(190,140,104,${0.08 + r() * 0.24})` : `rgba(120,128,92,${r() * 0.2})`; g.lineWidth = 0.6 + r() * 2.6; const k = (r() - 0.5) * 12; for (const [a, b] of [[0, 0], [-W, 0], [W, 0], [0, -H]]) { g.beginPath(); g.moveTo(x + a, y + b); g.bezierCurveTo(x + a + k, y + b + l * 0.3, x + a - k, y + b + l * 0.6, x + a + k * 0.4, y + b + l); g.stroke(); } }
+  const t = new CanvasTexture(c); t.wrapS = t.wrapT = RepeatWrapping; t.colorSpace = SRGBColorSpace; t.anisotropy = 8; return t;
+}
+function limb(points: Vector3[], radius: (t: number) => number, seed: number, long = 40, round = 14) {
+  const curve = new CatmullRomCurve3(points), f = curve.computeFrenetFrames(long, false), len = curve.getLength(), pos: number[] = [], uv: number[] = [], index: number[] = [], p = new Vector3(), a = seed * 1.7;
+  for (let i = 0; i <= long; i++) { const t = i / long; curve.getPointAt(t, p); const R = radius(t); for (let j = 0; j <= round; j++) { const u = (j / round) * Math.PI * 2, k = R * (1 + 0.09 * Math.sin(u * 3 + a + t * 5) + 0.06 * Math.sin(u * 5 - a + t * 17) + 0.07 * Math.sin(t * 31 + a)), n = f.normals[i], b = f.binormals[i], s = Math.sin(u), c = Math.cos(u); pos.push(p.x + k * (c * n.x + s * b.x), p.y + k * (c * n.y + s * b.y), p.z + k * (c * n.z + s * b.z)); uv.push(j / round, (t * len) / 420 + a); } }
+  for (let i = 0; i < long; i++) for (let j = 0; j < round; j++) { const q = i * (round + 1) + j; index.push(q, q + 1, q + round + 1, q + 1, q + round + 2, q + round + 1); }
+  const g = new BufferGeometry(); g.setAttribute("position", new BufferAttribute(new Float32Array(pos), 3)); g.setAttribute("uv", new BufferAttribute(new Float32Array(uv), 2)); g.setIndex(index); g.computeVertexNormals(); return { g, curve };
+}
+/** One petal, 1 high: cupped, with a notch at the tip, darker at its foot. */
+function petal() {
+  const N = 12, M = 14, pos: number[] = [], col: number[] = [], index: number[] = [], foot = new Color("#d8487f"), mid = new Color("#f489b0"), tip = new Color("#ffd3e2"), c = new Color();
+  for (let i = 0; i <= N; i++) { const t = i / N, wide = 0.37 * Math.pow(Math.sin(Math.PI * Math.min(0.96, 0.1 + t * 0.8)), 0.8) * (t > 0.86 ? 1 - (t - 0.86) * 2.6 : 1); for (let j = 0; j <= M; j++) { const s = (j / M) * 2 - 1, notch = t * t * t * t * 0.12 * (1 - Math.min(1, Math.abs(s) * 2.6)); pos.push(s * wide, 0.2 + t * 0.8 - notch, 0.2 * s * s * wide * 2.4 + 0.2 * t * t - 0.05 + 0.012 * Math.sin(s * 9) * t); c.copy(foot).lerp(mid, Math.min(1, t * 1.9)).lerp(tip, Math.max(0, t - 0.45) * 1.5); if (Math.abs(s) < 0.09) c.lerp(foot, 0.16 * (1 - t)); col.push(c.r, c.g, c.b); } }
+  for (let i = 0; i < N; i++) for (let j = 0; j < M; j++) { const q = i * (M + 1) + j; index.push(q, q + 1, q + M + 1, q + 1, q + M + 2, q + M + 1); }
+  const g = new BufferGeometry(); g.setAttribute("position", new BufferAttribute(new Float32Array(pos), 3)); g.setAttribute("color", new BufferAttribute(new Float32Array(col), 3)); g.setIndex(index); g.computeVertexNormals(); return g;
+}
+export type Tree = { set: (spots: Spot[], line: (x: number) => number, thick: (x: number) => number) => void; tilt: (x: number, y: number) => void; hover: (i: number) => void; stop: () => void };
+/** Throws where WebGL is missing; the page then keeps its flat branch. `place` gets the shift of every blossom when the tree turns. */
+export function plant(canvas: HTMLCanvasElement, w: number, h: number, still: boolean, place: (at: [number, number][]) => void): Tree {
+  const W = w + PAD * 2, H = h + PAD * 2, r = new WebGLRenderer({ canvas, alpha: true, antialias: true }); r.setPixelRatio(Math.min(2, devicePixelRatio)); r.setSize(W, H, false); r.shadowMap.enabled = true; r.shadowMap.type = PCFShadowMap; r.shadowMap.autoUpdate = false;
+  const far = H / 2 / Math.tan((13 * Math.PI) / 180), cam = new PerspectiveCamera(26, W / H, far * 0.5, far * 1.6), scene = new Scene(), all = new Group(); cam.position.z = far; scene.add(all, new HemisphereLight("#fff6ee", "#b98f74", 2.1));
+  const sun = new DirectionalLight("#fff1dc", 3.1); sun.position.set(-W * 0.32, H * 0.62, 620); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -W * 0.62, right: W * 0.62, top: H * 0.75, bottom: -H * 0.75, near: 10, far: 2400 }); sun.shadow.radius = 5; sun.shadow.normalBias = 1.2; scene.add(sun);
+  const wall = new Mesh(new PlaneGeometry(W * 1.3, H * 1.3), new ShadowMaterial({ color: "#5b3a2c", opacity: 0.17 })); wall.position.z = -46; wall.receiveShadow = true; scene.add(wall);
+  const skin = bark(), wood = new MeshStandardMaterial({ map: skin, bumpMap: skin, bumpScale: 3.2, roughness: 0.92 }), pink = new MeshStandardMaterial({ vertexColors: true, side: DoubleSide, roughness: 0.62, emissive: "#ff9cbd", emissiveIntensity: 0.1 }), green = new MeshStandardMaterial({ color: "#7f9c33", roughness: 0.7 }), leaf = petal(), bud = new SphereGeometry(1, 10, 8); leaf.deleteAttribute("uv");
+  let spots: Spot[] = [], petals: InstancedMesh | null = null, trees: Object3D[] = [], over = -1, frame = 0, born = 0, tx = 0, ty = 0, gone = false; let grow: number[] = []; const X = (x: number) => x - w / 2, Y = (y: number) => h / 2 - y, o = new Object3D(), v = new Vector3();
+  const clear = () => { for (const t of trees) { all.remove(t); (t as Mesh).geometry.dispose(); } trees = []; if (petals) { all.remove(petals); petals.dispose(); petals = null; } };
+  const draw = () => { frame = 0; if (gone) return; const now = performance.now(); let more = false;
+    if (petals) { let n = 0; const roll = dice(3); spots.forEach((s, i) => { const a = still ? 1 : Math.min(1, Math.max(0, (now - born - 120 - i * 22) / 700)), open = 1 - Math.pow(1 - a, 4), goal = i === over ? 1 : 0; grow[i] += (goal - grow[i]) * (still ? 1 : 0.2); if (Math.abs(goal - grow[i]) > 0.004) more = true; else grow[i] = goal; if (a < 1) more = true; const lx = (roll() - 0.5) * 0.42, ly = (roll() - 0.5) * 0.42;
+      s.ok.forEach((ok, k) => { const wob = (roll() - 0.5) * 0.14; if (!ok) return; o.position.set(X(s.x), Y(s.y), DEPTH); o.rotation.set(lx, ly, 0); o.rotateZ(-(k * 72 * Math.PI) / 180 - (1 - open) * 1.2 - grow[i] * 0.24 + wob); o.rotateX(0.1 + (1 - open) * 1.2); o.scale.setScalar(Math.max(0.001, (s.size / 2) * 1.04 * open * (1 + grow[i] * 0.12))); o.updateMatrix(); petals!.setMatrixAt(n++, o.matrix); }); }); petals.instanceMatrix.needsUpdate = true; }
+    const dx = tx - all.rotation.y, dy = ty - all.rotation.x; if (Math.abs(dx) + Math.abs(dy) > 0.0004) { all.rotation.y += dx * 0.09; all.rotation.x += dy * 0.09; more = true; } all.updateMatrixWorld();
+    place(spots.map((s) => { v.set(X(s.x), Y(s.y), DEPTH).applyMatrix4(all.matrixWorld).project(cam); return [(v.x * W) / 2 + w / 2 - s.x, h / 2 - (v.y * H) / 2 - s.y]; })); r.shadowMap.needsUpdate = true; r.render(scene, cam); if (more) frame = requestAnimationFrame(draw); };
+  const ask = () => { if (!frame && !gone) frame = requestAnimationFrame(draw); };
+  return {
+    set(next, line, thick) { const fresh = !spots.length; clear(); spots = next; grow = next.map(() => 0); if (fresh) born = performance.now(); const roll = dice(11), add = (g: BufferGeometry, m: MeshStandardMaterial) => { const x = new Mesh(g, m); x.castShadow = x.receiveShadow = true; all.add(x); trees.push(x); };
+      const at = Array.from({ length: 15 }, (_, i) => { const x = -60 + (i / 14) * (w + 52); return new Vector3(X(x), Y(line(x)), Math.sin(i * 1.3) * 7); }); add(limb(at, (t) => thick(-60 + t * (w + 52)) * (t > 0.88 ? Math.max(0.12, 1 - (t - 0.88) * 7.4) : 1), 1, 150, 20).g, wood);
+      const greens: [Vector3, number, number][] = [];
+      next.forEach((s, i) => { const y0 = Y(line(s.root)), y1 = Y(s.y), x0 = X(s.root), x1 = X(s.x), far = Math.hypot(x1 - x0, y1 - y0), side = roll() < 0.5 ? -1 : 1, k = (n: number) => (roll() - 0.5) * Math.min(12, far * n), z = side * (4 + roll() * 9), R = 2.1 + s.size / 34, base = Math.min(thick(s.root) * 0.62, R * 1.7);
+        const { g, curve } = limb([new Vector3(x0 - 5, y0, 0), new Vector3(x0 + (x1 - x0) * 0.42 + k(0.05), y0 + (y1 - y0) * 0.24 + k(0.03), z), new Vector3(x0 + (x1 - x0) * 0.72 + k(0.06), y0 + (y1 - y0) * 0.52, z * 1.2 + 4), new Vector3(x0 + (x1 - x0) * 0.93 + k(0.05), y0 + (y1 - y0) * 0.8, 8), new Vector3(x1, y1, DEPTH - 12)], (t) => R * (1 - t * 0.5) + base * Math.exp(-t * far / 16), i + 2, Math.max(16, Math.round(far / 7)), 10); add(g, wood);
+        for (const t of far > 110 ? [0.3 + roll() * 0.12, 0.52 + roll() * 0.1] : [0.4]) { const p = curve.getPointAt(t), way = roll() < 0.5 ? -1 : 1, l = 11 + roll() * 13, e = new Vector3(p.x + way * l * 0.8, p.y + l * (0.35 + roll() * 0.6), p.z + 5); add(limb([p, new Vector3((p.x + e.x) / 2 + way * 2, (p.y + e.y) / 2 - 1.5, p.z + 3), e], (q) => 1.7 - q, i + 40, 8, 7).g, wood); greens.push([e, roll() * 6.3, 2.5 + roll() * 1.3]); } });
+      if (greens.length) { const m = new InstancedMesh(bud, green, greens.length); greens.forEach(([p, a, s], i) => { o.position.copy(p); o.rotation.set(0, 0, a); o.scale.set(s, s * 1.7, s); o.updateMatrix(); m.setMatrixAt(i, o.matrix); }); m.castShadow = true; all.add(m); trees.push(m); }
+      const count = next.reduce((n, s) => n + s.ok.filter(Boolean).length, 0); if (count) { petals = new InstancedMesh(leaf, pink, count); petals.castShadow = petals.receiveShadow = true; petals.frustumCulled = false; all.add(petals); } ask(); },
+    tilt(x, y) { if (still) return; tx = x * 0.075; ty = y * 0.05; ask(); }, hover(i) { over = i; ask(); },
+    stop() { gone = true; cancelAnimationFrame(frame); clear(); for (const m of [skin, wood, pink, green, leaf, bud, wall.geometry, wall.material]) m.dispose(); r.dispose(); r.forceContextLoss(); },
+  };
+}

@@ -16,6 +16,10 @@ export type Coin = { mint: string; name: string; symbol: string; pair: string; w
 export const coins = (): Coin[] => { const c = get<Coin[]>(COINS, []); return Array.isArray(c) ? c.filter((x) => typeof x?.mint === "string" && typeof x.symbol === "string") : []; };
 export function keepCoin(c: Coin) { put(COINS, [c, ...coins().filter((x) => x.mint !== c.mint)].slice(0, 20)); dispatchEvent(new Event(COINS)); }
 export const watchCoins = (f: () => void) => { addEventListener(COINS, f); return () => removeEventListener(COINS, f); };
+const SAVED = "hinoki.saved";
+/** Coins with a star. Kept only in this browser. */
+export const saved = (): string[] => { const s = get<string[]>(SAVED, []); return Array.isArray(s) ? s.filter((x) => typeof x === "string") : []; };
+export const star = (mint: string) => { const s = saved(), next = s.includes(mint) ? s.filter((x) => x !== mint) : [mint, ...s].slice(0, 100); put(SAVED, next); return next; };
 export type Kept = { hash: string; text: string; at: number }; const OFFERS = "hinoki.offers";
 export const offers = (): Kept[] => { const o = get<Kept[]>(OFFERS, []); return Array.isArray(o) ? o.filter((x) => typeof x?.hash === "string" && x.hash.startsWith("#offer=") && typeof x.text === "string") : []; };
 export const keepOffer = (o: Kept) => put(OFFERS, [o, ...offers().filter((x) => x.hash !== o.hash)].slice(0, 30));

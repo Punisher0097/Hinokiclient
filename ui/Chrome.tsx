@@ -68,7 +68,7 @@ export function Chrome({ children }: { children: React.ReactNode }) {
           <div className="menu" id="more" data-open={open} inert={!open}>{site.more.map((m) => <a key={m.href} href={m.href} aria-current={on(m.href) ? "page" : undefined}><b>{m.label}</b><small>{m.note}</small></a>)}</div>
         </div>
       </div></nav>
-      <div key={path} className={`view${going && going !== path ? " leaving" : ""}`}><main id="main">{children}</main><Foot /></div>
+      <div key={path.startsWith("/coins") ? "/coins" : path} className={`view${going && going !== path ? " leaving" : ""}`}><main id="main">{children}</main><Foot /></div>
     </>
   );
 }

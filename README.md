@@ -38,7 +38,7 @@ Independent project. Not affiliated with Zcash, Zakura or the authors of Hinoki.
 - `lib/rpc.ts`, `lib/send.ts`: every Solana transaction is run without sending first, signed in the user's wallet, compared, then sent
 - `lib/device.ts`: what stays in this browser
 - `.env.example`: every key by name, with where to get it
-- `lib/chains.ts`: addresses of other chains. `lib/coins.ts`: the list of coins. `lib/twin.ts`, `tools/twin/`: Zcash Twin
+- `lib/chains.ts`: addresses of other chains. `lib/coins.ts`: the list of coins. `lib/garden.ts`, `ui/coins/tree.ts`: the coins as blossoms on a branch, one petal for each check. `lib/twin.ts`, `tools/twin/`: Zcash Twin
 - `lib/verifier.ts`: pinned commit and file hash
 - `lib/receipt.ts`: the text and the transaction of a receipt. `lib/solana.ts`: devnet, server only
 - `lib/nu9.ts`: what NU9 Watch reads

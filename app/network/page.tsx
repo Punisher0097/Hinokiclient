@@ -5,7 +5,7 @@ import { features } from "@/lib/features.ts";
 import { market } from "@/lib/market.ts";
 import { perp } from "@/lib/perp.ts";
 import { short, small } from "@/lib/amount.ts";
-import { Change } from "@/ui/coins/List.tsx";
+import { Change } from "@/ui/coins/bits.tsx";
 import { Head } from "@/ui/Head.tsx";
 import { Live } from "@/ui/Live.tsx";
 import { Meter } from "@/ui/trade/Meter.tsx";
