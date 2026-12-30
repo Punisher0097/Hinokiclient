@@ -1,5 +1,7 @@
 import { features } from "@/lib/features.ts";
+import { changes } from "@/lib/changes.ts";
 import { site } from "@/site.config.ts";
+import { Pins } from "@/ui/Pins.tsx";
 import { Proof } from "@/ui/Proof.tsx";
 import { Quantum } from "@/ui/Quantum.tsx";
 import { Scroll } from "@/ui/Scroll.tsx";
@@ -13,8 +15,10 @@ const tools: Tool[] = [
   { href: "/launch", name: "Launch", text: "Your own coin on pump.fun, paired with ZEC. You sign with your wallet.", go: "Launch a coin", stage: features.launch, sign: "launch" },
 ];
 export default function Home() {
+  const notes = changes().flatMap((c) => c.points.map((p) => ({ ...p, date: c.date }))).slice(0, 5);
   return <>
     <section className="walk" data-scene="pin"><div className="hero"><Valley /><Panes />
+      <Pins notes={notes} />
       <div className="hero-text"><h1><Words text={site.headline} strong={site.strong} /></h1><p className="sub">{site.subline}</p>
         <div className="row"><a className="btn main" href="/check">Check a proof</a><a className="btn" href="/how">How Hinoki works</a></div></div>
       <div className="now"><h2>The way to quantum-safe proofs</h2><Quantum /></div></div></section>
