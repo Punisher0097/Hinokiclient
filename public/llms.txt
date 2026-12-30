@@ -2,7 +2,7 @@
 
 > The ZEC terminal built for the quantum era: swap, trade, launch, bridge, and check Hinoki proofs in the browser. Hinoki is a candidate proof system for a future Zcash upgrade.
 
-Independent project. Not affiliated with Zcash, Zakura or the authors of Hinoki. Experimental software, not audited.
+Independent project. Not affiliated with Zcash or Zakura. Experimental software, not audited.
 
 - [Swap](https://www.hinokiclient.xyz/swap): native ZEC with SOL or USDC on Solana, through NEAR Intents. The user signs in their own wallet
 - [Trade](https://www.hinokiclient.xyz/trade): ZEC on Solana against SOL or USDC through Jupiter, a price chart, and how much ZEC sits in each pool

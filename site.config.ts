@@ -17,6 +17,7 @@ export const site = {
     { href: "/check", label: "Check" }, { href: "/how", label: "Hinoki" }, { href: "/swap", label: "Swap" }, { href: "/trade", label: "Trade" }, { href: "/launch", label: "Launch" },
   ],
   more: [
+    { href: "/byte", label: "Pick your byte", note: "Break one bit of a proof, together" }, { href: "/nu9", label: "NU9 tracker", note: "What is planned, and what changed" },
     { href: "/network", label: "Network", note: "Pools, futures and ZEC on Solana" }, { href: "/coins", label: "ZEC coins", note: "Coins of others with a ZEC pool" }, { href: "/bridge", label: "Bridge", note: "ZEC between Zcash and Solana" },
     { href: "/twin", label: "Zcash Twin", note: "One coin, named on both chains" }, { href: "/otc", label: "OTC", note: "Trade between two wallets, test coins" }, { href: "/docs", label: "Docs", note: "Fees, limits and sources" },
   ],
@@ -25,5 +26,5 @@ export const site = {
     { title: "Your browser checks it", text: "The original Hinoki verifier runs on your device and answers valid or rejected." },
     { title: "Change one bit", text: "Break the proof yourself and check it again. The verifier has to reject it." },
   ],
-  disclaimer: "Independent project. Not affiliated with Zcash, Zakura or the authors of Hinoki. Experimental software, not audited.",
+  disclaimer: "Independent project. Not affiliated with Zcash or Zakura. Experimental software, not audited.",
 };

@@ -28,5 +28,21 @@
     "part": "magicui/animated-beam",
     "url": "https://magicui.design/r/animated-beam.json",
     "license": "MIT"
+  },
+  {
+    "part": "reactbits/CursorGrid",
+    "url": "https://reactbits.dev/r/CursorGrid-TS-CSS.json",
+    "license": "MIT + Commons Clause: free in our sites, never pass the components on as a library",
+    "use": "idea and light curve only, rewritten in ui/byte/Map.tsx"
+  },
+  {
+    "part": "21st.dev/rank-bars",
+    "url": "https://21st.dev/@eugeneshilow/components/rank-bars",
+    "use": "structure of the rows, written new in ui/byte/Tables.tsx"
+  },
+  {
+    "part": "21st.dev/timeline-06",
+    "url": "https://21st.dev/@shadcnui-blocks/components/timeline-06",
+    "use": "structure, written new in app/nu9/page.tsx"
   }
 ]

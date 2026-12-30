@@ -38,3 +38,11 @@ The valley (picture and film), the clouds, the tree and the night come with the 
 | | License |
 | --- | --- |
 | [Inter Tight](https://fontsource.org/fonts/inter-tight) | OFL-1.1 |
+
+## Byte board and NU9 tracker
+
+- React Bits, CursorGrid: the light under the pointer on the byte map. Only the idea and its falloff, written new for a plain canvas in `ui/byte/Map.tsx`. https://reactbits.dev
+- 21st.dev, Rank Bars by Eugene Shilow: the rows of the board, written new in `ui/byte/Tables.tsx`. https://21st.dev/@eugeneshilow/components/rank-bars
+- 21st.dev, Timeline 06 by shadcn/ui blocks: "What changed" on `/nu9`. https://21st.dev/@shadcnui-blocks/components/timeline-06
+- Magic UI, Number Ticker: the shared counter.
+- Inter Tight, SIL Open Font License, as static files in `lib/fonts` for the pictures.

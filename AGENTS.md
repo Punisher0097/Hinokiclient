@@ -13,3 +13,6 @@
 - Every part is labelled LIVE, DEVNET, TESTNET or NOT AVAILABLE YET in `lib/features.ts`. OTC stays on devnet until the owner decides otherwise.
 - Every transaction is simulated before signing, and compared with what was shown after signing.
 - Read the current docs of NEAR Intents, Jupiter and pump.fun before changing their calls. Do not guess fields.
+- Byte board: the server runs the verifier again before it saves, and one signature counts once. No prizes, payouts or token rewards. Never store an internet address, only its salted hash for seven days.
+- NU9: change only `nu9.config.ts` and the files in `content/nu9`. A note stays `draft` until the owner approves it.
+- The list of launched coins holds only coins that exist on Solana. Never ask people to buy or trade.

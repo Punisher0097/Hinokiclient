@@ -16,7 +16,7 @@ export const cut = (s: string, n = 4) => s.length > 2 * n + 3 ? `${s.slice(0, n)
 
 const Icon = ({ w }: { w: Wallet }) => /^data:image\/(png|svg\+xml|webp|jpeg|gif);base64,/.test(w.icon) ? <img src={w.icon} width="24" height="24" alt="" /> : null;
 /** Phones have no wallet in their normal browser. https://docs.phantom.com/phantom-deeplinks/other-methods/browse */
-const inPhantom = () => `https://phantom.com/ul/browse/${encodeURIComponent(location.origin + location.pathname)}?ref=${encodeURIComponent(location.origin)}`;
+const inPhantom = () => `https://phantom.com/ul/browse/${encodeURIComponent(location.origin + location.pathname + location.search)}?ref=${encodeURIComponent(location.origin)}`;
 
 export function WalletBox({ net = "mainnet", why }: { net?: Net; why: string }) {
   const [wallets, setWallets] = useState<Wallet[] | null>(null), [text, setText] = useState(""), [busy, setBusy] = useState(false), me = useWallet();

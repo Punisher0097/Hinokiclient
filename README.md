@@ -16,7 +16,7 @@ Status: public since 30 December 2026 on https://www.hinokiclient.xyz. Test vers
 | Zcash Twin | A note on Zcash that names a coin on Solana | Zcash testnet only |
 | OTC | A fixed trade between two wallets | The Solana Foundation's trade program, devnet only |
 
-Independent project. Not affiliated with Zcash, Zakura or the authors of Hinoki.
+Independent project. Not affiliated with Zcash or Zakura.
 
 ## Commands
 
@@ -54,3 +54,12 @@ Independent project. Not affiliated with Zcash, Zakura or the authors of Hinoki.
 
 The verifier is built from [zakura-core/common](https://github.com/zakura-core/common), MIT or Apache-2.0, by its authors.
 We did not write any of the cryptography.
+
+## Byte board, NU9 tracker and launch cards
+
+- `/byte`: flip one bit of the official test proof. Rules in `lib/byte.ts`, the server's own check in `lib/oracle.ts`, the board in `lib/board.ts`, the tables in `lib/db.ts`.
+- `/byte/[id]`: one result with its picture (`lib/cards.tsx`). Without a login the address is byte and bit, like `/byte/27314-5`.
+- `/admin`: replies from X, hiding, CSV and the weekly picture. Needs `ADMIN_PASSWORD`.
+- `/nu9`: status in `nu9.config.ts`, weekly notes in `content/nu9`. Copy `_template.md`. A point without a source stops the build.
+- `/launched`: coins that were built here and exist on Solana.
+- Tests with a real Postgres: `TEST_DATABASE_URL=postgres://… npm test` and `tests/byte.e2e.mjs`. The database is emptied, so its name has to contain "test".

@@ -1,0 +1,5 @@
+// Server only. One result by its address: an entry of the board, or byte and bit, which our server then checks itself.
+import { unstable_cache } from "next/cache"; import { cache } from "react"; import { entry } from "./board.ts"; import { isId, pair, type Entry } from "./byte.ts"; import { hasDb } from "./db.ts"; import { truth } from "./oracle.ts"; import { verifier } from "./verifier.ts";
+export type Result = { n: number; bit: number; from: number; to: number; accepted: boolean; ms: number; entry: Entry | null };
+const checked = (n: number, bit: number) => unstable_cache(() => truth(n, bit), ["byte", verifier.commit, String(n), String(bit)])(); // the page and its picture show the same measured time
+export const result = cache(async (id: string): Promise<Result | null> => { const p = pair(id); if (p) return { ...p, ...await checked(p.n, p.bit), entry: null }; if (!isId(id) || !hasDb()) return null; const e = await entry(id); return e && { n: e.n, bit: e.bit, from: e.from, to: e.to, accepted: e.accepted, ms: e.ms, entry: e }; });

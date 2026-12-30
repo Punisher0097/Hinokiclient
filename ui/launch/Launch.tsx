@@ -10,6 +10,7 @@ import { useShine } from "@/lib/light.ts";
 import type { Purse } from "@/lib/rpc.ts";
 import { call, fromText, purseOf, Say, signAndSend, words } from "@/lib/send.ts";
 import { Copy } from "@/ui/Copy.tsx";
+import { CoinShare } from "@/ui/launch/CoinShare.tsx";
 import { Mark } from "@/ui/Mark.tsx";
 import { StatusMark } from "@/ui/parts/reactbits/StatusMark.tsx";
 import { useWallet, WalletBox } from "@/ui/wallet.tsx";
@@ -59,6 +60,7 @@ export function Launch() {
     <div className="status-top"><Mark size={56} state={failed ? "crack" : running ? "busy" : "closed"} /><div role="status"><h2>{coin ? failed ? "Your coin is live, the buy is missing" : running ? "Your coin is live" : `${form.name} is live` : failed ? "Not launched" : "Launching"}</h2><p>{coin ? "It is on Solana now and cannot be undone." : failed ? "No coin was made, unless the transaction below says otherwise." : "Keep this page open."}</p></div></div>
     <ol className="progress">{lines.map((l) => <li key={l.name} data-mark={l.mark}><StatusMark status={l.mark} /><span>{l.name}{l.note && <small>{l.note}</small>}</span>{l.signature && <a href={tx(l.signature)} target="_blank" rel="noreferrer">Transaction</a>}</li>)}</ol>
     {coin && <div className="deposit"><small>Coin address</small><code className="addr">{coin}</code></div>}
+    {coin && <CoinShare coin={{ mint: coin, name: form.name, symbol: form.symbol }} />}
     {!running && <div className="stack">{coin && <a className="btn main" href={`https://pump.fun/coin/${coin}`} target="_blank" rel="noreferrer">See it on pump.fun</a>}{coin && failed && <button type="button" className="btn" onClick={() => buyNow(1, coin)}>Try the first buy again</button>}{coin && <Copy text={coin} className="btn" what="the coin address">Copy coin address</Copy>}
       <button type="button" className="link" onClick={coin ? again : () => { setLines([]); }}>{coin ? "Launch another coin" : "Back to the review"}</button></div>}</section></div>;
   if (ready) return <div className="flow-box" ref={top}><section className="card swap launch" aria-label="Review"><div className="status-top"><img className="coin-pic" src={image!.url} alt="" width="72" height="72" /><div><h2>{form.name}</h2><p>${form.symbol}</p></div></div>

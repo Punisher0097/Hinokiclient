@@ -1,6 +1,6 @@
 // The page's side of a payment on Solana: test run, signature in the visitor's wallet, sending, waiting. Never sends without a signature.
 import { base58, open, type Message } from "./receipt.ts";
-import { sign, WrongNetwork, type Account, type Net, type Wallet } from "./wallets.ts";
+import { NoText, sign, WrongNetwork, type Account, type Net, type Wallet } from "./wallets.ts";
 import type { Purse, Sent } from "./rpc.ts";
 
 export class Say extends Error { readonly status: number; constructor(text: string, status = 0) { super(text); this.status = status; } }
@@ -9,7 +9,7 @@ export async function call<T>(url: string, body?: unknown, ms = 20_000): Promise
   if (!r?.ok || !out) throw new Say(out?.error ?? "The connection was lost. Please try again.", r?.status ?? 0); return out;
 }
 /** What went wrong, in words. Anything unknown stays unknown. */
-export const words = (e: unknown) => e instanceof Say || e instanceof WrongNetwork ? e.message : /reject|denied|declin|cancel/i.test(String((e as Error)?.message)) || (e as { code?: number })?.code === 4001 ? "You closed the request in your wallet. Nothing was sent." : "The wallet did not finish. Nothing was sent.";
+export const words = (e: unknown) => e instanceof Say || e instanceof WrongNetwork || e instanceof NoText ? e.message : /reject|denied|declin|cancel/i.test(String((e as Error)?.message)) || (e as { code?: number })?.code === 4001 ? "You closed the request in your wallet. Nothing was sent." : "The wallet did not finish. Nothing was sent.";
 export const purseOf = (net: Net, wallet: string, mints?: string[]) => call<Purse>(`/api/solana/purse?net=${net}&wallet=${wallet}${mints ? `&mints=${mints.join(",")}` : ""}`);
 export const toText = (b: Uint8Array) => btoa(String.fromCharCode(...b));
 export const fromText = (s: string) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));

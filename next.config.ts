@@ -10,6 +10,8 @@ const csp = [
 const config: NextConfig = {
   ...(process.env.VERCEL ? {} : { turbopack: { root: __dirname } }),
   poweredByHeader: false,
+  // Files that the server reads itself: the pinned verifier with its test proof, and the letters and the logo for the pictures.
+  outputFileTracingIncludes: { "/nu9": ["./content/nu9/*.md"], ...Object.fromEntries(["/api/byte/**", "/api/admin/**", "/byte/**", "/launched/**"].map((r) => [r, ["./public/verifier/verifier.wasm", "./public/verifier/key-switch-vector0.*", "./lib/fonts/*.ttf", "./app/icon.png"]])) },
   images: { remotePatterns: [{ protocol: "https", hostname: "coin-images.coingecko.com" }, { protocol: "https", hostname: "assets.geckoterminal.com" }], imageSizes: [48, 64, 96, 128], minimumCacheTTL: 604800 }, // pictures of coins, made small and served from here
   headers: async () => [{ source: "/:path*", headers: [
     { key: "Content-Security-Policy", value: csp },
