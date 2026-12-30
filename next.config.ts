@@ -4,7 +4,7 @@ const dev = process.env.NODE_ENV === "development";
 // Next puts small inline scripts into static pages, so scripts need 'unsafe-inline'. Everything else stays on this site.
 const csp = [
   "default-src 'self'", `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'${dev ? " 'unsafe-eval'" : ""}`, "worker-src 'self'", "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob:", "font-src 'self'", "connect-src 'self'", "object-src 'none'", "base-uri 'self'", "form-action 'self'", "frame-ancestors 'none'",
+  "img-src 'self' data: blob:", "font-src 'self'", "connect-src 'self' https://api.geckoterminal.com", "object-src 'none'", "base-uri 'self'", "form-action 'self'", "frame-ancestors 'none'",
 ].join("; ");
 
 const config: NextConfig = {

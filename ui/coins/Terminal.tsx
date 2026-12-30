@@ -47,8 +47,8 @@ export function Terminal({ first, one, stage, ours }: { first: Data | null; one:
         <dl className="term-facts"><div><dt>Market value</dt><dd>{short(c.value)}</dd></div><div><dt>24 h volume</dt><dd>{short(c.volume)}</dd></div><div><dt>In the pool</dt><dd>{c.liquidity ? short(c.liquidity) : "Not known"}</dd></div>
           {m && (["m5", "h1", "h6"] as const).map((k) => <div key={k}><dt>{{ m5: "5 min", h1: "1 hour", h6: "6 hours" }[k]}</dt><dd>{m.change[k] === null ? "None" : <Change n={m.change[k]} />}</dd></div>)}
           {!!sum && <div className="sides"><dt>Buys and sells, 24 h</dt><dd>{m!.buys.toLocaleString("en-US")} / {m!.sells.toLocaleString("en-US")}<i aria-hidden="true"><i style={{ transform: `scaleX(${m!.buys / sum})` }} /></i></dd></div>}</dl>
-        <Candles mint={c.mint} symbol={c.symbol} price={c.price} onPrice={setLast} /></section>
-      <div className="card"><Deals key={c.mint} mint={c.mint} symbol={c.symbol} /></div></> : <section className="card"><h2>{asked ? "This coin is not here" : "No list right now"}</h2><p role="status">{asked ? "It has no pool with ZEC, or the source does not answer." : error || "The source does not answer. Try again in a minute."}</p></section>}</div>}
+        <Candles mint={c.mint} pool={c.pool} symbol={c.symbol} price={c.price} onPrice={setLast} /></section>
+      <div className="card"><Deals key={c.mint} mint={c.mint} pool={c.pool} symbol={c.symbol} /></div></> : <section className="card"><h2>{asked ? "This coin is not here" : "No list right now"}</h2><p role="status">{asked ? "It has no pool with ZEC, or the source does not answer." : error || "The source does not answer. Try again in a minute."}</p></section>}</div>}
     {c && <div className="term-side">{c.why ? <section className="card trade"><h2>Not offered here</h2><p>{c.why}</p></section> : <Trade key={c.mint} token={c} />}
       <section className="card term-check" aria-label="What Solana says"><h2>{checks(c).filter((k) => k.ok).length} of 5 petals</h2><p className="note">One petal for each thing we read on Solana.</p><ul>
         {checks(c).map((k) => <li key={k.text} data-ok={k.ok}>{k.text}</li>)}</ul>

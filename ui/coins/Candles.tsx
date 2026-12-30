@@ -3,13 +3,13 @@
 import { useEffect, useRef, useState } from "react";
 import type { IChartApi, ISeriesApi, UTCTimestamp } from "lightweight-charts";
 import { short, small } from "@/lib/amount.ts";
-import type { Candle } from "@/lib/coins.ts";
+import { type Candle, candlesUrl, direct, readCandles } from "@/lib/gecko.ts";
 import { look } from "@/lib/look.ts";
 import { useLive } from "@/ui/coins/useLive.ts";
 export const TIMES = ["1m", "5m", "15m", "1h", "4h", "1d"] as const; type Step = (typeof TIMES)[number];
 const UP = look["--green"], DOWN = look["--petal"], local = (t: number, long: boolean) => new Date(t * 1000).toLocaleString("en-GB", long ? { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" } : { hour: "2-digit", minute: "2-digit" });
-export function Candles({ mint, symbol, price, onPrice }: { mint: string; symbol: string; price: number; onPrice: (p: { mint: string; price: number }) => void }) {
-  const [step, setStep] = useState<Step>("15m"), { data, error } = useLive<{ candles: Candle[] }>(`/api/coins/candles?mint=${mint}&step=${step}`, 30_000), [at, setAt] = useState<number | null>(null), box = useRef<HTMLDivElement>(null), chart = useRef<{ c: IChartApi; k: ISeriesApi<"Candlestick">; v: ISeriesApi<"Histogram"> } | null>(null), [ready, setReady] = useState(false), shown = useRef("");
+export function Candles({ mint, pool, symbol, price, onPrice }: { mint: string; pool: string; symbol: string; price: number; onPrice: (p: { mint: string; price: number }) => void }) {
+  const [step, setStep] = useState<Step>("15m"), { data, error } = useLive<{ candles: Candle[] }>(`/api/coins/candles?mint=${mint}&step=${step}`, 45_000, null, async () => ({ candles: readCandles(await direct(candlesUrl(pool, mint, step))) })), [at, setAt] = useState<number | null>(null), box = useRef<HTMLDivElement>(null), chart = useRef<{ c: IChartApi; k: ISeriesApi<"Candlestick">; v: ISeriesApi<"Histogram"> } | null>(null), [ready, setReady] = useState(false), shown = useRef("");
   const list = data?.candles ?? null;
   useEffect(() => {
     let gone = false;

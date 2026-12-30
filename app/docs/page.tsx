@@ -39,6 +39,7 @@ export default function Docs() {
       <li>Trades run through <a href={JUPITER_DOCS} target="_blank" rel="noreferrer">Jupiter</a>, with ZEC on Solana, a token from NEAR&apos;s Omni Bridge. Its value depends on that bridge.</li>
       <li>Jupiter takes 0.1% or what the order shows. This site takes nothing.</li>
       <li><a href="/coins">ZEC coins</a> lists coins that others made. We test none of them, and most lose their value. We read the rules of each token on Solana, show a transfer fee or a right to freeze, and leave out coins whose maker can take or stop the coins of holders.</li>
+      <li>On the page of a coin, your browser asks <a href="https://www.geckoterminal.com" target="_blank" rel="noreferrer">GeckoTerminal</a> for the chart and the trades, so GeckoTerminal sees your IP address. We never send it your wallet.</li>
       <li>The prices of the futures market on <a href="/network">Network</a> are only for reading. We do not offer futures.</li>
       <li>Before your wallet opens, our server runs the order on Solana without sending it. It stops an order that pays more, gets less than shown, or gives anyone rights over your account.</li>
       <li>The quantum meter shows how much ZEC sits in each pool. It says nothing about when a quantum computer will exist.</li>

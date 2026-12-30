@@ -1,13 +1,13 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { small, usd } from "@/lib/amount.ts";
-import type { Deal } from "@/lib/coins.ts";
+import { type Deal, dealsUrl, direct, readDeals } from "@/lib/gecko.ts";
 import { age } from "@/ui/coins/bits.tsx";
 import { useLive } from "@/ui/coins/useLive.ts";
 const many = (n: number) => n.toLocaleString("en-US", n >= 1000 ? { notation: "compact", maximumFractionDigits: 1 } : { maximumSignificantDigits: 4 });
 /** The newest trades in the coin's deepest ZEC pool. The bar behind a row shows how large it is next to the others. */
-export function Deals({ mint, symbol }: { mint: string; symbol: string }) {
-  const { data, error } = useLive<{ deals: Deal[] }>(`/api/coins/trades?mint=${mint}`, 20_000), [now, setNow] = useState(0), known = useRef<{ mint: string; tx: Set<string> }>({ mint: "", tx: new Set() }), list = data?.deals;
+export function Deals({ mint, pool, symbol }: { mint: string; pool: string; symbol: string }) {
+  const { data, error } = useLive<{ deals: Deal[] }>(`/api/coins/trades?mint=${mint}`, 25_000, null, async () => ({ deals: readDeals(await direct(dealsUrl(pool, mint)), mint) })), [now, setNow] = useState(0), known = useRef<{ mint: string; tx: Set<string> }>({ mint: "", tx: new Set() }), list = data?.deals;
   useEffect(() => { setNow(Date.now()); const t = setInterval(() => setNow(Date.now()), 5000); return () => clearInterval(t); }, []);
   const old = known.current.mint === mint ? known.current.tx : null; useEffect(() => { if (list) known.current = { mint, tx: new Set(list.map((d) => d.tx)) }; }, [list, mint]);
   const top = Math.max(1, ...(list ?? []).map((d) => d.usd));

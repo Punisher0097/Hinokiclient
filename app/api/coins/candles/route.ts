@@ -1,4 +1,5 @@
-import { candles, STEPS } from "@/lib/coins.ts";
+import { candles } from "@/lib/coins.ts";
+import { STEPS } from "@/lib/gecko.ts";
 import { Down, explain, yes } from "@/lib/get.ts";
 import { slowDown, tooMany } from "@/lib/limit.ts";
 import { isKey } from "@/lib/receipt.ts";

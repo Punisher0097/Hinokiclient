@@ -1,4 +1,5 @@
-import assert from "node:assert/strict"; import { test } from "node:test"; import { USDC_MINT, ZEC_MINT } from "../lib/assets.ts"; import { small } from "../lib/amount.ts"; import { readCandles, readDeals, readMint, readMoves, readRows, TOKENS } from "../lib/coins.ts"; import { readPerp } from "../lib/perp.ts"; import { isTrade } from "../lib/trade.ts";
+import assert from "node:assert/strict"; import { test } from "node:test"; import { USDC_MINT, ZEC_MINT } from "../lib/assets.ts"; import { small } from "../lib/amount.ts"; import { readCandles, readDeals } from "../lib/gecko.ts";
+import { readMint, readMoves, readRows, TOKENS } from "../lib/coins.ts"; import { readPerp } from "../lib/perp.ts"; import { isTrade } from "../lib/trade.ts";
 const A = "CYHHSuLccQ3SWHzsc7qMtQD4ZXcm3PQQ8ZEVMVGWpA4P", B = "BZFYNPeQAEW3HWQ4DNsTVahC1n4ZjTgn6jB2nnBbB96W";
 const mint = (ext: [number, number][] = [], freeze = 0) => { const d = Buffer.alloc(ext.length ? 166 + ext.reduce((n, [, s]) => n + 4 + s, 0) : 82); d.writeBigUInt64LE(5_000_000n, 36); d[44] = 6; d[45] = 1; d.writeUInt32LE(freeze, 46); if (ext.length) { d[165] = 1; let at = 166; for (const [t, s] of ext) { d.writeUInt16LE(t, at); d.writeUInt16LE(s, at + 2); at += 4 + s; } } return d; };
 test("the rules of a coin are read from the chain, and unknown ones are not offered", () => {

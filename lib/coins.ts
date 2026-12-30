@@ -1,5 +1,6 @@
 // Server only. Coins on Solana that trade against ZEC there. The pools come from GeckoTerminal, the price from Jupiter, the changes and trade counts from DEX Screener, everything about the token itself from Solana.
 import { type About, learn, USDC_MINT, ZEC_MINT } from "./assets.ts";
+import { type Candle, candlesUrl, type Deal, dealsUrl, readCandles, readDeals, type Step, STEPS } from "./gecko.ts";
 import { Down, good } from "./get.ts";
 import { isKey } from "./receipt.ts";
 import { rpc } from "./rpc.ts";
@@ -83,19 +84,6 @@ export async function coin(mint: string): Promise<Coin | null> {
   return (await finish(readRows([await pools(mint, 1)]).filter((r) => r.mint === mint)))[0] ?? null;
 }
 
-export const STEPS = { "1m": ["minute", 1, 30], "5m": ["minute", 5, 60], "15m": ["minute", 15, 60], "1h": ["hour", 1, 120], "4h": ["hour", 4, 300], "1d": ["day", 1, 900] } as const;
-export type Candle = [time: number, open: number, high: number, low: number, close: number, volume: number];
-/** Oldest first, no doubles, no odd values. Nothing is filled in where nobody traded. */
-export function readCandles(body: unknown): Candle[] {
-  const list = (body as Raw)?.data?.attributes?.ohlcv_list; if (!Array.isArray(list)) throw new Down("GeckoTerminal gave no usable answer."); const by = new Map<number, Candle>();
-  for (const c of list) { const k = (Array.isArray(c) ? c.map(Number) : []) as Candle; if (k.length >= 6 && k.slice(0, 6).every(Number.isFinite) && k[3] > 0 && k[2] >= Math.max(k[1], k[4]) && k[3] <= Math.min(k[1], k[4]) && k[5] >= 0) by.set(k[0], k.slice(0, 6) as Candle); }
-  return [...by.values()].sort((a, b) => a[0] - b[0]);
-}
-const GECKO = () => `${process.env.CHART_API_URL || "https://api.geckoterminal.com"}/api/v2/networks/solana/pools`;
-export async function candles(mint: string, step: keyof typeof STEPS): Promise<Candle[]> { const c = await coin(mint); if (!c) throw new Down("There is no ZEC pool for this coin.", 404); const [unit, size, keep] = STEPS[step]; return readCandles(await good(`${GECKO()}/${c.pool}/ohlcv/${unit}?aggregate=${size}&limit=400&currency=usd&token=${mint}`, { name: "GeckoTerminal", next: { revalidate: keep } })); }
-export type Deal = { tx: string; at: string; buy: boolean; usd: number; coins: number; price: number; who: string };
-/** Asked with `token=`, the word in `kind` is right for that coin, but `from` and `to` can be the wrong way round. Checked on 30 Dec 2026 against wallet changes on Solana: `kind` 21 of 21, `to` 13 of 21. So the addresses only say which amount is the coin's. */
-export function readDeals(body: unknown, mint: string): Deal[] {
-  return ((body as Raw)?.data ?? []).flatMap((x: Raw) => { const a = x?.attributes ?? {}, buy = a.kind === "buy", to = a.to_token_address === mint, from = a.from_token_address === mint, at = Date.parse(a.block_timestamp), usd = n(a.volume_in_usd), amount = n(to ? a.to_token_amount : a.from_token_amount); if (to === from || !(buy || a.kind === "sell") || Number.isNaN(at) || !usd || !amount || !/^[1-9A-HJ-NP-Za-km-z]{64,90}$/.test(a.tx_hash) || !isKey(a.tx_from_address)) return []; return [{ tx: a.tx_hash, at: new Date(at).toISOString(), buy, usd, coins: amount, price: n(to ? a.price_to_in_usd : a.price_from_in_usd), who: a.tx_from_address }]; }).sort((a: Deal, b: Deal) => b.at.localeCompare(a.at)).slice(0, 60);
-}
-export async function deals(mint: string): Promise<Deal[]> { const c = await coin(mint); if (!c) throw new Down("There is no ZEC pool for this coin.", 404); return readDeals(await good(`${GECKO()}/${c.pool}/trades?token=${mint}`, { name: "GeckoTerminal", next: { revalidate: 20 }, most: 900_000 }), mint); }
+const HOST = () => process.env.CHART_API_URL || undefined;
+export async function candles(mint: string, step: Step): Promise<Candle[]> { const c = await coin(mint); if (!c) throw new Down("There is no ZEC pool for this coin.", 404); return readCandles(await good(candlesUrl(c.pool, mint, step, HOST()), { name: "GeckoTerminal", next: { revalidate: STEPS[step][2] } })); }
+export async function deals(mint: string): Promise<Deal[]> { const c = await coin(mint); if (!c) throw new Down("There is no ZEC pool for this coin.", 404); return readDeals(await good(dealsUrl(c.pool, mint, HOST()), { name: "GeckoTerminal", next: { revalidate: 20 }, most: 900_000 }), mint); }
