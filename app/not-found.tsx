@@ -1,0 +1,1 @@
+export default function NotFound() { return <div className="page"><h1>This page is not here</h1><p className="note">The link may be old.</p><div className="row"><a className="btn main" href="/">Go to the start page</a></div></div>; }

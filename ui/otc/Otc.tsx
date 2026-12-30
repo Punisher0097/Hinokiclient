@@ -1,0 +1,85 @@
+"use client";
+// Make an offer for one person, send them the link, or open an offer. Devnet only. The link's secret part stays after the #, so no server sees it.
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { pretty, toUnits } from "@/lib/amount.ts";
+import { keepOffer, offers, type Kept } from "@/lib/device.ts";
+import { useShine } from "@/lib/light.ts";
+import { DEV_USDC, endOffer, makeOffer, placeOf, readOffer, takeOffer, type Terms, unwrapSol, WSOL } from "@/lib/otc.ts";
+import type { MintFacts, State } from "@/lib/otc-state.ts";
+import { base58, isKey, unbase58 } from "@/lib/receipt.ts";
+import type { Purse } from "@/lib/rpc.ts";
+import { call, fromText, purseOf, Say, signAndSend, words } from "@/lib/send.ts";
+import { Copy } from "@/ui/Copy.tsx";
+import { Mark } from "@/ui/Mark.tsx";
+import { cut, useWallet, WalletBox } from "@/ui/wallet.tsx";
+const NAMES: Record<string, string> = { [WSOL]: "SOL", [DEV_USDC]: "USDC" }, name = (m: string) => NAMES[m] ?? cut(m), TIMES = { "1 hour": 3600, "1 day": 86_400, "1 week": 604_800 } as const, SPARE = 15_000_000n;
+const when = (s: number) => new Date(s * 1000).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }), tx = (s: string) => `https://explorer.solana.com/tx/${s}?cluster=devnet`;
+const Token = ({ mint }: { mint: string }) => NAMES[mint] ? <>{NAMES[mint]}</> : <>of token <code className="addr">{mint}</code></>;
+/** Balance of a wallet for one side, in the smallest unit. */
+const has = (p: Purse | null, mint: string) => !p ? null : mint === WSOL ? BigInt(p.lamports) : BigInt(p.tokens[mint]?.units ?? 0);
+const enough = (p: Purse, mint: string, units: bigint) => { if (mint === WSOL ? BigInt(p.lamports) < units + SPARE : BigInt(p.tokens[mint]?.units ?? 0) < units) throw new Say(`There is not enough ${name(mint)} in this wallet.`); if (BigInt(p.lamports) < SPARE) throw new Say("This wallet needs about 0.015 devnet SOL for fees and deposits."); };
+type Side = { pick: string; mint: string; amount: string }; const FIRST: Side = { pick: WSOL, mint: "", amount: "" };
+const sideMint = (s: Side) => (s.pick === "other" ? s.mint.trim() : s.pick);
+
+export function Otc() {
+  const [open, setOpen] = useState<{ id: string; key: string } | null | undefined>(undefined), [mine, setMine] = useState<Kept[]>([]), top = useRef<HTMLDivElement>(null);
+  const read = useCallback(() => { const [id, key = ""] = (new URLSearchParams(location.hash.slice(1)).get("offer") ?? "").split("."); setOpen(id ? { id, key } : null); setMine(offers()); }, []);
+  useEffect(() => { read(); addEventListener("hashchange", read); return () => removeEventListener("hashchange", read); }, [read]);
+  useLayoutEffect(() => { if ((top.current?.getBoundingClientRect().top ?? 0) < 0) top.current?.scrollIntoView({ block: "start", behavior: "instant" }); }, [open]);
+  const go = (hash: string) => { history.pushState(null, "", hash || location.pathname); read(); };
+  return <div className="flow-box" ref={top}>{open === undefined ? <section className="card swap otc" aria-busy="true"><p className="note">One moment…</p></section> : open ? <Offer key={open.id} id={open.id} secret={open.key} back={() => go("")} /> : <Make done={(h) => go(h)} />}
+    {!open && !!mine.length && <details className="card past"><summary>Your offers on this device</summary><ul>{mine.map((o) => <li key={o.hash}><span>{o.text}<br /><small>{when(o.at / 1000)}</small></span><button type="button" className="btn small" onClick={() => go(o.hash)}>Open</button></li>)}</ul></details>}</div>;
+}
+function Pick({ title, side, set, held }: { title: string; side: Side; set: (s: Side) => void; held?: string }) {
+  return <fieldset className="side-pick"><legend>{title}</legend><div className="pairs"><label className="field"><span className="sr">{title}, amount</span><input inputMode="decimal" placeholder="0" autoComplete="off" value={side.amount} onChange={(e) => set({ ...side, amount: e.target.value.replace(",", ".").replace(/[^\d.]/g, "").slice(0, 24) })} /></label>
+    <label className="field"><span className="sr">{title}, token</span><select value={side.pick} onChange={(e) => set({ ...side, pick: e.target.value })}><option value={WSOL}>SOL</option><option value={DEV_USDC}>USDC</option><option value="other">Other token</option></select></label></div>
+    {side.pick === "other" && <label className="field"><span>Token address</span><input value={side.mint} onChange={(e) => set({ ...side, mint: e.target.value.trim().slice(0, 50) })} spellCheck={false} autoCapitalize="none" autoComplete="off" aria-invalid={!!side.mint && !isKey(side.mint)} /></label>}{held && <p className="note">You have {held}.</p>}</fieldset>;
+}
+function Make({ done }: { done: (hash: string) => void }) {
+  const me = useWallet(), wallet = me?.account.address ?? "", [give, setGive] = useState<Side>(FIRST), [want, setWant] = useState<Side>({ ...FIRST, pick: DEV_USDC }), [taker, setTaker] = useState(""), [time, setTime] = useState<keyof typeof TIMES>("1 day"), [purse, setPurse] = useState<Purse | null>(null), [ready, setReady] = useState<{ terms: Terms; key: Uint8Array; d: [MintFacts, MintFacts] } | null>(null), [busy, setBusy] = useState(""), [error, setError] = useState("");
+  useShine(busy ? "busy" : error ? "crack" : "open"); const a = sideMint(give), b = sideMint(want), alive = useRef(true); useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
+  useEffect(() => { setReady(null); setPurse(null); if (wallet && isKey(a)) purseOf("devnet", wallet, a === WSOL ? [] : [a]).then((p) => alive.current && setPurse(p), () => {}); }, [wallet, a]);
+  const h = has(purse, a), why = !+give.amount || !+want.amount ? "Enter both amounts" : !isKey(a) || !isKey(b) ? "Enter the token address" : a === b ? "Choose two different tokens" : !isKey(taker) ? "Enter the other wallet" : !wallet ? "Connect your wallet" : taker === wallet ? "That is your own wallet" : "";
+  const act = async (what: string, f: () => Promise<void>) => { setBusy(what); setError(""); try { await f(); } catch (e) { if (alive.current) setError(words(e)); } finally { if (alive.current) setBusy(""); } };
+  const review = () => act("Looking at the tokens", async () => {
+    const d = await Promise.all([a, b].map((m) => call<MintFacts>(`/api/otc/mint?mint=${m}`))) as [MintFacts, MintFacts], g = toUnits(give.amount, d[0].decimals), w = toUnits(want.amount, d[1].decimals); if (!g || !w || g >= 1n << 63n || w >= 1n << 63n) throw new Say("An amount has too many digits for its token.");
+    const p = await purseOf("devnet", wallet, a === WSOL ? [] : [a]); enough(p, a, g); const { Keypair } = await import("@solana/web3.js"), k = Keypair.generate(), n = crypto.getRandomValues(new BigUint64Array(1))[0];
+    if (alive.current) setReady({ d, key: k.secretKey, terms: { maker: wallet, taker, give: a, want: b, authority: k.publicKey.toBase58(), giveUnits: g, wantUnits: w, expiry: Math.floor(Date.now() / 1000) + TIMES[time], nonce: n } });
+  });
+  const make = () => act("Getting ready", async () => { const { terms: t, key, d } = ready!, p = await purseOf("devnet", wallet, a === WSOL ? [] : [a]); enough(p, a, t.giveUnits);
+    const hash = `#offer=${placeOf(t).toBase58()}.${base58(key.slice(0, 32))}`; keepOffer({ hash, text: `${pretty(t.giveUnits, d[0].decimals)} ${name(a)} for ${pretty(t.wantUnits, d[1].decimals)} ${name(b)}`, at: Date.now() }); // kept before it is sent, so the coins can always be taken back
+    await signAndSend({ net: "devnet", wallet: me!.wallet, account: me!.account, tx: makeOffer(t, p.tokens[a]?.account ?? "", d[0].decimals, p.blockhash), last: p.last, say: (s) => alive.current && setBusy(s) }); if (alive.current) done(hash); });
+  if (ready) { const { terms: t, d } = ready; return <section className="card swap otc" aria-label="Check your offer"><h2>Check your offer</h2><Lines t={t} d={[d[0].decimals, d[1].decimals]} me="maker" /><p className="note">Your {name(a)} waits in the program until the other side pays. You can take it back at any time. A deposit of about 0.004 SOL is added. Most of it comes back when the offer closes.</p>
+    {(d[0].frozen || d[1].frozen) && <p className="note">The issuer of {d[0].frozen ? name(a) : name(b)} can freeze it. The trade could then get stuck.</p>}<button type="button" className="btn main" disabled={!!busy} onClick={make}>{busy ? `${busy}…` : "Sign and make the offer"}</button>{error && <p className="bad" role="alert">{error}</p>}{!busy && <button type="button" className="link" onClick={() => setReady(null)}>Back</button>}</section>; }
+  return <section className="card swap otc" aria-label="Offer form"><Pick title="You give" side={give} set={setGive} held={h !== null && a === WSOL ? `${pretty(h, 9, 4)} devnet SOL` : h !== null && purse?.tokens[a] ? pretty(h, purse.tokens[a].decimals, 4) : undefined} /><Pick title="You want" side={want} set={setWant} />
+    <label className="field"><span>Wallet of the other side</span><input value={taker} onChange={(e) => setTaker(e.target.value.trim().slice(0, 50))} placeholder="Solana address. Only this wallet can accept" spellCheck={false} autoCapitalize="none" autoComplete="off" aria-invalid={!!taker && !isKey(taker)} /></label>
+    <div className="slip"><span>Open for</span><div className="tabs mini" role="group" aria-label="Open for">{(Object.keys(TIMES) as (keyof typeof TIMES)[]).map((t) => <button type="button" key={t} aria-pressed={t === time} onClick={() => setTime(t)}>{t}</button>)}</div></div>
+    <WalletBox net="devnet" why="Connect your wallet. Set it to devnet." /><button type="button" className="btn main" disabled={!!why || !!busy} onClick={review}>{busy ? `${busy}…` : why || "Review offer"}</button>{error && <p className="bad" role="alert">{error}</p>}</section>;
+}
+const Lines = ({ t, d, me }: { t: Terms; d: [number, number]; me: "maker" | "taker" | null }) => { const g = <>{pretty(t.giveUnits, d[0], 9)} <Token mint={t.give} /></>, w = <>{pretty(t.wantUnits, d[1], 9)} <Token mint={t.want} /></>; return <dl className="lines"><div className="lead"><dt>{me === "taker" ? "You pay" : me ? "You give" : "One side gives"}</dt><dd>{me === "taker" ? w : g}</dd></div><div className="lead"><dt>{me ? "You get" : "The other pays"}</dt><dd>{me === "taker" ? g : w}</dd></div>
+  <div><dt>{me === "taker" ? "From" : "Only for"}</dt><dd><code className="addr">{me === "taker" ? t.maker : t.taker}</code></dd></div><div><dt>Ends</dt><dd>{when(t.expiry)}</dd></div><div><dt>Our fee</dt><dd>None</dd></div></dl>; };
+
+function Offer({ id, secret, back }: { id: string; secret: string; back: () => void }) {
+  const me = useWallet(), wallet = me?.account.address ?? "", [s, setS] = useState<State | null>(null), [busy, setBusy] = useState(""), [error, setError] = useState(""), [lost, setLost] = useState(""), [now, setNow] = useState(0), [link, setLink] = useState(""), [shut, setShut] = useState<Terms | null>(null), alive = useRef(true);
+  const t = s?.state === "open" ? readOffer(id, s.owner, fromText(s.data)) : null, role = !t && !shut ? null : wallet === (t ?? shut)!.maker ? "maker" : wallet === (t ?? shut)!.taker ? "taker" : null, late = !!t && now > t.expiry - 60, paid = !!t && !!s && BigInt(s.giveIn) >= t.giveUnits, sol = !!shut && shut.want === WSOL && role === "maker";
+  useShine(busy ? "busy" : s?.state === "done" ? "closed" : error || s?.state === "cancelled" ? "crack" : "open");
+  const load = useCallback(() => call<State>(`/api/otc/offer?id=${encodeURIComponent(id)}`).then((x) => { if (!alive.current) return; setS((old) => { if (x.state !== "open" && old?.state === "open") setShut(readOffer(id, old.owner, fromText(old.data))); return x; }); setLost(""); }, (e) => { if (alive.current) setLost(words(e)); }), [id]);
+  useEffect(() => { alive.current = true; setLink(location.href); setNow(Date.now() / 1000); load(); const c = setInterval(() => setNow(Date.now() / 1000), 1000), l = setInterval(() => { if (!document.hidden) load(); }, 8000); return () => { alive.current = false; clearInterval(c); clearInterval(l); }; }, [load]);
+  const act = async (f: (p: Purse, say: (t: string) => void) => Promise<unknown>, mints: string[]) => { setBusy("Getting ready"); setError(""); try { await f(await purseOf("devnet", wallet, mints), (x) => alive.current && setBusy(x)); await load(); } catch (e) { if (alive.current) { setError(words(e)); load(); } } finally { if (alive.current) setBusy(""); } };
+  const base = () => ({ net: "devnet" as const, wallet: me!.wallet, account: me!.account });
+  const take = () => act(async (p, say) => {
+    const fresh = await call<State>(`/api/otc/offer?id=${id}`), o = fresh.state === "open" ? readOffer(id, fresh.owner, fromText(fresh.data)) : null; if (!o || !t || o.giveUnits !== t.giveUnits || o.wantUnits !== t.wantUnits || o.expiry !== t.expiry) throw new Say("This offer is not open any more."); if (BigInt(fresh.giveIn) < o.giveUnits) throw new Say("The other side has not paid in. Do not pay."); enough(p, o.want, o.wantUnits);
+    const { Keypair, VersionedTransaction } = await import("@solana/web3.js"); let k; try { k = Keypair.fromSeed(unbase58(secret)); } catch { /* below */ } if (k?.publicKey.toBase58() !== o.authority) throw new Say("This link is not complete. Ask for the whole link."); const key = k;
+    await signAndSend({ ...base(), tx: takeOffer(o, fresh, p.tokens[o.want]?.account ?? "", p.blockhash), last: p.last, say, also: (b) => { const x = VersionedTransaction.deserialize(b); x.sign([key]); return x.serialize(); } });
+  }, t && t.want !== WSOL ? [t.want] : []);
+  const end = () => act(async (p, say) => { const fresh = await call<State>(`/api/otc/offer?id=${id}`); if (fresh.state !== "open") throw new Say("This offer is closed already."); await signAndSend({ ...base(), tx: endOffer(t!, fresh, p.blockhash), last: p.last, say }); }, []);
+  const open = () => act(async (p, say) => { await signAndSend({ ...base(), tx: unwrapSol(wallet, p.blockhash), last: p.last, say }); if (alive.current) setShut({ ...shut!, want: "" }); }, []);
+  if (!s || (s.state === "open" && !t)) return <section className="card swap otc" aria-label="Offer"><div className="status-top"><Mark size={56} state={lost || s ? "crack" : "busy"} /><div role="status"><h2>{lost || s ? "Not readable" : "Looking for the offer"}</h2><p>{lost || (s ? "This is not an offer from this site. Do not pay." : "Reading it from Solana devnet.")}</p></div></div><button type="button" className="link" onClick={back}>Make a new offer</button></section>;
+  const say = { none: ["No offer here", "There is no such offer on devnet. If you just made it, wait a moment."], done: ["Traded", "Both sides have their coins."], cancelled: ["Taken back", "The maker has the coins again."], closed: ["Closed", "This offer is not open any more."], open: late ? ["This offer has ended", role === "maker" ? "Take your coins back." : "It cannot be accepted any more."] : paid ? ["Open offer", role === "maker" ? "Send the link to the other side. Only their wallet can accept." : "Both sides get their coins in one step, or nothing happens."] : ["Not paid in", "The maker's coins are missing. Do not pay."] }[s.state];
+  return <section className="card swap otc" data-state={s.state === "open" && late ? "ended" : s.state} aria-label="Offer"><div className="status-top"><Mark size={56} state={busy ? "busy" : s.state === "done" ? "closed" : s.state === "cancelled" || (s.state === "open" && (late || !paid)) ? "crack" : "open"} /><div role="status"><h2>{say[0]}</h2><p>{say[1]}</p></div></div>
+    {t && <Lines t={t} d={[s.giveDecimals, s.wantDecimals]} me={role} />}{t && [t.give, t.want].some((m) => !NAMES[m]) && <p className="note">Anyone can make a token with any name. Compare the token address with the one you agreed on.</p>}
+    {s.signature && <a className="btn" href={tx(s.signature)} target="_blank" rel="noreferrer">See transaction</a>}{sol && <button type="button" className="btn main" disabled={!!busy} onClick={open}>{busy ? `${busy}…` : "Turn wrapped SOL into SOL"}</button>}
+    {t && !late && role === "maker" && <Copy text={link} className="btn main" what="the offer link">Copy link for the other side</Copy>}{t && role === "maker" && <button type="button" className={late ? "btn main" : "btn"} disabled={!!busy} onClick={end}>{busy ? `${busy}…` : late ? "Take back your coins" : "Cancel and take back"}</button>}
+    {t && role !== "maker" && <><WalletBox net="devnet" why="Connect the wallet this offer is for. Set it to devnet." />{wallet && !role && <p className="bad" role="alert">This offer is for another wallet: {cut(t.taker, 6)}</p>}{role === "taker" && !late && paid && <button type="button" className="btn main" disabled={!!busy} onClick={take}>{busy ? `${busy}…` : `Pay ${pretty(t.wantUnits, s.wantDecimals)} ${name(t.want)} and take`}</button>}</>}
+    {(error || lost) && <p className="bad" role="alert">{error || lost}</p>}<button type="button" className="link" onClick={back}>Make a new offer</button></section>;
+}

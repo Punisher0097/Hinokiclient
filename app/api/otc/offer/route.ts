@@ -1,0 +1,2 @@
+import { explain, no, yes } from "@/lib/get.ts"; import { slowDown, tooMany } from "@/lib/limit.ts"; import { offer } from "@/lib/otc-read.ts"; import { isKey } from "@/lib/receipt.ts";
+export async function GET(request: Request) { if (tooMany(request, "offer", 40)) return slowDown(); const id = new URL(request.url).searchParams.get("id"); if (!isKey(id)) return no("This link is not complete."); try { return yes(await offer(id)); } catch (e) { return explain(e); } }

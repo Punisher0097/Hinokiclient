@@ -1,0 +1,25 @@
+[package]
+name = "hinoki-client-verifier"
+version = "0.1.0"
+edition = "2024"
+publish = false
+license = "MIT OR Apache-2.0"
+description = "Thin WebAssembly bindings around the original Hinoki verifier. No cryptography of its own."
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[features]
+# Adds proof making for the feasibility measurements. Never part of the shipped verifier.
+prove-test = []
+
+[dependencies]
+# Original code by the Zakura / Hinoki authors, MIT OR Apache-2.0, pinned to one commit.
+orchard = { package = "zakura-orchard", git = "https://github.com/zakura-core/common", rev = "18b3a519bfa398097485f03e39470a23138e93bd", default-features = false, features = ["pq-shielded-proofs", "std"] }
+rand = { version = "0.10", default-features = false, features = ["std_rng"] }
+
+[profile.release]
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

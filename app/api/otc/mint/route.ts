@@ -1,0 +1,2 @@
+import { explain, no, yes } from "@/lib/get.ts"; import { slowDown, tooMany } from "@/lib/limit.ts"; import { mintFacts } from "@/lib/otc-read.ts"; import { isKey } from "@/lib/receipt.ts";
+export async function GET(request: Request) { if (tooMany(request, "mint", 40)) return slowDown(); const m = new URL(request.url).searchParams.get("mint"); if (!isKey(m)) return no("This is not a token address."); try { return yes(await mintFacts(m)); } catch (e) { return explain(e); } }

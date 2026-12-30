@@ -1,0 +1,19 @@
+[package]
+name = "hinoki-solana-cost"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "MIT OR Apache-2.0"
+description = "Measures compute units of the verifier's core operations. It verifies nothing."
+[lib]
+crate-type = ["cdylib"]
+[dependencies]
+blake2s_simd = { version = "=1.0.4", default-features = false }
+pasta_curves = { package = "zakura-pasta-curves", git = "https://github.com/zakura-core/common", rev = "18b3a519bfa398097485f03e39470a23138e93bd", default-features = false }
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
+overflow-checks = false
+[workspace]

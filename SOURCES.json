@@ -1,0 +1,32 @@
+[
+  {
+    "part": "magicui/particles",
+    "url": "https://magicui.design/r/particles.json",
+    "license": "MIT"
+  },
+  {
+    "part": "magicui/border-beam",
+    "url": "https://magicui.design/r/border-beam.json",
+    "license": "MIT"
+  },
+  {
+    "part": "reactbits/SpotlightCard",
+    "url": "https://reactbits.dev/r/SpotlightCard-TS-CSS.json",
+    "license": "MIT + Commons Clause: free in our sites, never pass the components on as a library"
+  },
+  {
+    "part": "reactbits/StatusMark",
+    "url": "https://reactbits.dev/r/StatusMark-TS-CSS.json",
+    "license": "MIT + Commons Clause: free in our sites, never pass the components on as a library"
+  },
+  {
+    "part": "magicui/number-ticker",
+    "url": "https://magicui.design/r/number-ticker.json",
+    "license": "MIT"
+  },
+  {
+    "part": "magicui/animated-beam",
+    "url": "https://magicui.design/r/animated-beam.json",
+    "license": "MIT"
+  }
+]

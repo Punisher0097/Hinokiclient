@@ -1,0 +1,1 @@
+`dvp.so.gz` is the program dvp34bdbcEm4f4FCUjGV4mDAkDshaQR4LkK8fdcsyZq as it runs on Solana devnet, read from the chain on 30 December 2026. It is the Solana Foundation's delivery-versus-payment program, MIT licence, https://github.com/solana-foundation/dvp. Only the tests use it.

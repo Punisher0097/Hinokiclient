@@ -1,0 +1,56 @@
+# Hinoki Client
+
+Quantum-safe proofs for Zcash, checked by you. Hinoki is a candidate for quantum-safe proofs in Zcash, and this site runs its original verifier in your browser. The tools for ZEC (swap, trade, launch) support that.
+
+Status: public since 30 December 2026 on https://www.hinokiclient.xyz. Test versions stay behind a login. The label of every part is in `lib/features.ts` and shown on `/status`.
+
+| Page | What it does | Runs on |
+| --- | --- | --- |
+| Check | Proofs and addresses, all in the browser | The original Hinoki verifier |
+| Hinoki | How it works, in a few words | |
+| Swap | Bitcoin, Ethereum, Solana and more to native ZEC and back, with the Quantum Privacy Guard | NEAR Intents 1Click, mainnet |
+| Trade, ZEC coins | ZEC on Solana, and coins of others with a ZEC pool | Jupiter, mainnet |
+| Launch | A coin on pump.fun with a ZEC or SOL pair, claim of creator fees | pump.fun, mainnet |
+| Bridge | Native ZEC to ZEC on Solana and back, after asking the bridge's own contract about the token | NEAR Intents 1Click, mainnet |
+| Network | Pools, futures and ZEC on Solana, only to read | |
+| Zcash Twin | A note on Zcash that names a coin on Solana | Zcash testnet only |
+| OTC | A fixed trade between two wallets | The Solana Foundation's trade program, devnet only |
+
+Independent project. Not affiliated with Zcash, Zakura or the authors of Hinoki.
+
+## Commands
+
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Local site |
+| `npm test` | Verifier, addresses, prices, orders, and OTC against the real devnet program in memory |
+| `TLS_DIR=<folder> node --experimental-strip-types tests/<name>.e2e.mjs` | One part in a real browser over HTTPS: `site`, `hero`, `check`, `swap`, `trade`, `launch`, `otc`, `receipt`. The folder holds a throwaway `key.pem` and `cert.pem`. Run `npm run build` first. No test sends real money |
+| `node --experimental-strip-types scripts/devnet.ts` | One receipt on the real devnet, on a separate test list. Needs free test SOL |
+| `node scripts/art.mjs` | Draws the sharing picture again |
+| `npm run typecheck`, `npm run build` | Types and production build |
+| `npm run build:verifier` | Rebuilds the verifier. The hash must match `lib/verifier.ts` |
+| `npm run check` | What is still missing before launch |
+
+## Where things are
+
+- `site.config.ts`: name, links, texts, state
+- `lib/intents.ts`: the swap route. `lib/jupiter.ts`: trades. `lib/pump.ts`: launches. `lib/otc.ts`: OTC. `lib/bridge.ts`: who issues ZEC on Solana
+- `lib/rpc.ts`, `lib/send.ts`: every Solana transaction is run without sending first, signed in the user's wallet, compared, then sent
+- `lib/device.ts`: what stays in this browser
+- `.env.example`: every key by name, with where to get it
+- `lib/chains.ts`: addresses of other chains. `lib/coins.ts`: the list of coins. `lib/twin.ts`, `tools/twin/`: Zcash Twin
+- `lib/verifier.ts`: pinned commit and file hash
+- `lib/receipt.ts`: the text and the transaction of a receipt. `lib/solana.ts`: devnet, server only
+- `lib/nu9.ts`: what NU9 Watch reads
+- `lib/look.ts`: colours, type, radius
+- `ui/Flower.tsx`: the logo as the answer of a check
+- `art/`: the owner's banner and logo
+- `SOURCES.md`: library parts, fonts and their licenses
+- `verifier/`: thin bindings around the original code, with the original licenses in `verifier/LICENSES/`
+- `vectors/`: `key-switch-vector0` is the official test proof. `payment-2x2` is our own test proof
+- `FEASIBILITY.md`, `feasibility/`: measurements and how to repeat them
+
+## Credit
+
+The verifier is built from [zakura-core/common](https://github.com/zakura-core/common), MIT or Apache-2.0, by its authors.
+We did not write any of the cryptography.

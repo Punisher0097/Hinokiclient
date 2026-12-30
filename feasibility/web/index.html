@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Hinoki feasibility test</title>
+<meta name="claude:search" content="A plain test page that runs the original Hinoki verifier in the browser and measures it. Press one button; it checks two test proofs, changes bits to see them rejected, and lists the times and memory to copy.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light}*{box-sizing:border-box;min-width:0}
+body{margin:0 auto;padding:24px 16px 48px;max-width:720px;background:#fff;color:#16241b;font:16px/1.5 system-ui,sans-serif}
+h1{font-size:32px;line-height:1.1;margin:0 0 12px}button{font:inherit;min-height:44px;padding:0 18px;border:1px solid #16241b;border-radius:8px;background:#fff;color:inherit;margin:0 8px 8px 0}
+button.main{background:#1d4a32;color:#fff;border-color:#1d4a32}button:disabled{opacity:.5}button:focus-visible{outline:3px solid #6aa67f;outline-offset:2px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f1f3ee;padding:12px;border-radius:8px;font-size:13px;min-height:200px}
+</style></head><body>
+<h1>Hinoki feasibility test</h1>
+<p>This page runs the original Hinoki verifier on this device and measures it. The key switch proof is the <b>official test proof</b> from the source repository. The payment proof is a test proof we made with the original prover. Neither is a real user payment.</p>
+<p>Keep this tab in front while it runs. Then press Copy and paste the result into the chat.</p>
+<button class="main" id="run">Run the check test</button><button id="prove">Also test proof making (slow)</button><button id="copy" disabled>Copy result</button>
+<p id="status" role="status">Not started.</p>
+<pre id="out"></pre>
+<p>Independent project. Not affiliated with Zcash, Zakura or the authors of Hinoki. Hinoki is new software and its full security analysis is still open. Verifier code: zakura-core/common at commit 18b3a519bfa398097485f03e39470a23138e93bd, MIT or Apache-2.0.</p>
+<script src="bench.js"></script>
+<script>{
+const $ = (id) => document.getElementById(id);
+const results = { device: device(), results: [] };
+const show = () => { $('out').textContent = JSON.stringify(results, null, 1); };
+async function go(list, task) {
+  $('run').disabled = $('prove').disabled = true;
+  for (const item of list) {
+    $('status').textContent = 'Running: ' + item.name + ' …';
+    try { results.results.push(await task(item)); } catch (e) { results.results.push({ name: item.name, error: e.message }); }
+    show(); $('copy').disabled = false;
+  }
+  $('status').textContent = 'Finished.';
+  $('run').disabled = $('prove').disabled = false;
+}
+$('run').onclick = () => go(CASES, (c) => measure(c, 5, 8));
+$('prove').onclick = () => go(CASES, measureProving);
+$('copy').onclick = async () => {
+  try { await navigator.clipboard.writeText($('out').textContent); $('status').textContent = 'Copied.'; }
+  catch { const r = document.createRange(); r.selectNodeContents($('out')); getSelection().removeAllRanges(); getSelection().addRange(r); $('status').textContent = 'Select and copy the text below.'; }
+};
+}</script>
+</body></html>
