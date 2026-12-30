@@ -280,7 +280,7 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.88em}
 .grid-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start}.stack-cards{display:grid;gap:20px}
 @media (max-width:860px){.grid-two{grid-template-columns:minmax(0,1fr)}}
 .tiles,.tile,.tile-main{min-width:0;grid-template-columns:minmax(0,1fr)}.tile-main>:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis}.tile-main .pill{flex:none}.big.long{font-size:clamp(18px,6.4vw,28px)}
-@media (min-width:861px) and (max-width:980px){.track:has(.more)>a,.more>button{padding-inline:9px;font-size:14px}.top:has(.x + .x) .tools{gap:6px}.top:has(.x + .x) .ca{padding:0 13px}}
+@media (min-width:861px) and (max-width:1080px){.track:has(.more)>a,.more>button{padding-inline:9px;font-size:14px}.top:has(.x + .x) .tools{gap:6px}.top:has(.x + .x) .ca{padding:0 13px}}
 /* Pick your byte */
 .byte-page{row-gap:24px}.byte-page>.byte-foot{grid-column:1/-1;max-width:78ch}
 .byte-goal{display:grid;gap:2px}.byte-goal .note{min-height:3em}@media (min-width:640px){.byte-goal .note{min-height:1.5em}}.byte-map-card>.byte-goal>.byte-big{color:var(--ink);font-size:clamp(20px,2.2vw,26px);letter-spacing:-.02em}.byte-big b{font-size:clamp(34px,4vw,52px);font-weight:620;letter-spacing:-.045em;font-variant-numeric:tabular-nums}
@@ -354,3 +354,4 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.88em}
 .shout{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 26px}.shout>div{display:grid;grid-template-columns:44px minmax(0,1fr);gap:2px 14px;align-content:start;min-height:112px}.shout>div+div{border-left:1px solid var(--line);padding-left:26px}.shout svg{grid-row:1/4;width:44px;height:44px;margin-top:4px}.shout small{font-size:14px;color:var(--muted)}.shout b{font-size:21px;letter-spacing:-.025em;line-height:1.2;overflow-wrap:anywhere}.shout p{font-size:15px;color:var(--muted)}.shout a{min-height:44px;display:inline-flex;align-items:center}
 @media (max-width:600px){.shout{grid-template-columns:minmax(0,1fr);gap:16px}.shout>div+div{border-left:0;padding:16px 0 0;border-top:1px solid var(--line)}}
 @media (max-width:1000px){.byte-claim{min-height:430px}}
+@media (min-width:861px) and (max-width:980px){.top:has(button.ca)+.links .track{translate:-44px 0}}
