@@ -1,28 +1,32 @@
 // What a receipt is: one fixed line of text in a Solana memo, signed by the visitor's wallet.
 // It records a check made in a browser. Solana stores the text and does not verify the proof.
 // Pure functions, used by the page, the server and the tests.
-import { verifier } from "./verifier.ts";
+export const NOTICE = "This receipt records a check made in a browser. Solana did not verify the proof.";
+export const DEVNET = { chain: "solana:devnet", genesis: "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG" } as const;
+/** The network of the receipts. Another one needs the owner's yes, a new label in lib/features.ts and new tests. */
+export const NET = "devnet" as const;
+/** The official memo program. It fails unless every account it is given has signed. https://github.com/solana-program/memo */
+export const MEMO = "MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr";
+export const SYSTEM = "11111111111111111111111111111111", MAX_TX = 1232, START = "hinoki-receipt v1 | ";
 
-export const NOTICE = "This receipt records a check made in your browser. Solana did not verify the proof.";
-export const DEVNET = { chain: "solana:devnet", genesis: "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG", feeLamports: 5000 } as const;
-export const MEMO = "MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr", SYSTEM = "11111111111111111111111111111111";
-/** Every receipt names this address, so that all of them can be found. It is the SHA-256 of "hinoki-client receipts v1". Nobody has its key. */
-export const LIST = "9gNA4Yyqtc29ejaEVkCN862BWvfZMAXEpWFKouxJn57G";
-export const MAX_TX = 1232;
-
-export type Receipt = { verdict: "VALID" | "INVALID"; kind: number; proof: string; publicData: string; verifier: string };
-const LINE = /^Hinoki Client receipt 1 \| (VALID|INVALID) \| type ([01]) \| proof ([0-9a-f]{64}) \| public ([0-9a-f]{64}) \| verifier ([0-9a-f]{64}) \| checked in a browser, not by Solana$/;
-export const write = (r: Receipt) => `Hinoki Client receipt 1 | ${r.verdict} | type ${r.kind} | proof ${r.proof} | public ${r.publicData} | verifier ${r.verifier} | checked in a browser, not by Solana`;
+/** `kind` counts like the verifier. `verifier` is the commit of its source. `changed` is the byte, counted from 0, in which one bit was changed for a test. */
+export type Receipt = { kind: 0 | 1; proof: string; verdict: "valid" | "rejected"; verifier: string; changed: number | null };
+export const TYPES = ["key-switch", "payment-2x2"] as const, MAX_BYTE = 256 * 1024 - 1;
+const LINE = /^hinoki-receipt v1 \| (key-switch|payment-2x2) \| ([0-9a-f]{64}) \| (valid|rejected) \| ([0-9a-f]{40}) \| browser check(?: \| 1 bit changed, byte (0|[1-9][0-9]{0,5}))?$/;
 export function parse(text: string): Receipt | null {
-  const m = LINE.exec(text); return m && { verdict: m[1] as Receipt["verdict"], kind: Number(m[2]), proof: m[3], publicData: m[4], verifier: m[5] };
+  const m = LINE.exec(text); if (!m || Number(m[5] ?? 0) > MAX_BYTE) return null;
+  return { kind: TYPES.indexOf(m[1] as (typeof TYPES)[number]) as 0 | 1, proof: m[2], verdict: m[3] as Receipt["verdict"], verifier: m[4], changed: m[5] === undefined ? null : Number(m[5]) };
 }
-
-/** The two proofs on this site. We checked both ourselves, so a receipt that says INVALID for them is wrong. */
-export const KNOWN = [
-  { name: "Official test proof", kind: 0, proof: "ef20c595fd46ac6d12e102e7f654d7c8b3a348e4728798fa10e67d47907b793f", publicData: "b8d508f070e56059d18b18fed2037a3501ecc4dbffd4fa234055ad63a6865749" },
-  { name: "Test proof made by us", kind: 1, proof: "f99c6f823da43a86677e26d4c68cd884e1afb88d53b87a6e8c4324b1ead4ea21", publicData: "134c3e8bbbc69d158100bfb5c23464b9e2f58aadc57e0594854018d8d7cea9cb" },
-];
-export const known = (r: Receipt) => r.verifier === verifier.sha256 ? KNOWN.find((k) => k.kind === r.kind && k.proof === r.proof && k.publicData === r.publicData) : undefined;
+/** The text of a receipt. Throws on anything that would not read back as exactly the same receipt. */
+export function write(r: Receipt): string {
+  const text = `${START}${TYPES[r.kind]} | ${r.proof} | ${r.verdict} | ${r.verifier} | browser check${r.changed === null ? "" : ` | 1 bit changed, byte ${r.changed}`}`, back = parse(text);
+  if (!back || (Object.keys(back) as (keyof Receipt)[]).some((k) => back[k] !== r[k])) throw new TypeError("Not a receipt"); return text;
+}
+/** From a finished check to a receipt. Without a real answer of the verifier there is none. */
+export function fromCheck(c: { verdict: unknown; kind: number; sha256: string; changed: number | null }, verifier: string): Receipt | null {
+  const verdict = c.verdict === "VALID" ? "valid" : c.verdict === "INVALID" ? "rejected" : null; if (!verdict) return null;
+  const r = { kind: c.kind as 0 | 1, proof: c.sha256, verdict, verifier, changed: c.changed } satisfies Receipt; try { write(r); return r; } catch { return null; }
+}
 
 const ABC = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
 export function base58(bytes: Uint8Array) {
@@ -39,14 +43,13 @@ export function unbase58(text: string) {
 export const isKey = (text: unknown): text is string => { try { return typeof text === "string" && text.length <= 44 && unbase58(text).length === 32; } catch { return false; } };
 
 const short = (n: number) => { const out: number[] = []; do { out.push((n & 127) | (n > 127 ? 128 : 0)); n >>= 7; } while (n); return out; };
-/** The unsigned transaction: the memo, and a transfer of 0 SOL that names the list address. Nothing else. */
-export function build(wallet: string, blockhash: string, memo: string, list = LIST) {
-  const text = new TextEncoder().encode(memo), keys = [wallet, list, SYSTEM, MEMO].map(unbase58);
+/** The unsigned transaction: one memo, signed by the wallet that also pays the network fee. Nothing else. */
+export function build(wallet: string, blockhash: string, memo: string) {
+  const text = new TextEncoder().encode(memo), keys = [wallet, MEMO].map(unbase58);
   return Uint8Array.from([
     1, ...new Uint8Array(64),                                     // one empty signature, for the wallet
-    1, 0, 2, keys.length, ...keys.flatMap((k) => [...k]), ...unbase58(blockhash),
-    2, 2, 2, 0, 1, 12, 2, 0, 0, 0, ...new Uint8Array(8),          // System Program: transfer, 0 lamports
-    3, 1, 0, ...short(text.length), ...text,                      // Memo Program, signed by the wallet
+    1, 0, 1, keys.length, ...keys.flatMap((k) => [...k]), ...unbase58(blockhash),
+    1, 1, 1, 0, ...short(text.length), ...text,                   // one instruction: the memo program, with the wallet as signer
   ]);
 }
 
@@ -64,12 +67,19 @@ export function open(tx: Uint8Array): Message {
   if (at !== tx.length) throw new Error("Bytes left over");
   return { signature: base58(signatures[0]), signed: signatures.every((s) => s.some(Boolean)), signers, keys, tables, instructions };
 }
-/** The one receipt in a transaction and the wallet that signed it, or null. A memo that nobody signed does not count. */
-export function find({ signers, keys, instructions }: Pick<Message, "signers" | "keys" | "instructions">, list = LIST): { wallet: string; receipt: Receipt } | null {
-  if (!keys.includes(list)) return null;
+/** The one receipt in a transaction and the wallet that signed it, or null. A memo that names no signer does not count. */
+export function find({ signers, keys, instructions }: Pick<Message, "signers" | "keys" | "instructions">): { wallet: string; receipt: Receipt } | null {
   const found = instructions.flatMap(({ program, accounts, data }) => {
     if (program !== MEMO || accounts.length !== 1 || accounts[0] >= signers) return [];
-    try { const receipt = parse(new TextDecoder("utf-8", { fatal: true }).decode(data)); return receipt ? [{ wallet: keys[accounts[0]], receipt }] : []; } catch { return []; }
+    try { const receipt = parse(new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(data)); return receipt ? [{ wallet: keys[accounts[0]], receipt }] : []; } catch { return []; }
   });
   return found.length === 1 ? found[0] : null;
 }
+
+export const isTx = (text: unknown): text is string => { try { return typeof text === "string" && text.length <= 88 && unbase58(text).length === 64; } catch { return false; } };
+/** What somebody typed or pasted: a link to a transaction, its signature, or a wallet address. */
+export function target(text: string): { tx: string } | { wallet: string } | null {
+  if (text.length > 600) return null; const parts = text.split(/[^1-9A-HJ-NP-Za-km-z]+/), tx = parts.find(isTx); if (tx) return { tx };
+  const wallet = isKey(text.trim()) ? text.trim() : /^https?:/.test(text.trim()) ? parts.find(isKey) : undefined; return wallet ? { wallet } : null;
+}
+export const seeTx = (signature: string) => `https://solscan.io/tx/${signature}?cluster=${NET}`;

@@ -125,6 +125,8 @@ code is a separate file and is not in the verifier module.
 
 ## D. What would full verification on Solana cost?
 
+Newer numbers, with the limits of today and all program formats: [ONCHAIN.md](ONCHAIN.md).
+
 **It is far out of reach today.** We counted the core operations of one real verification, then measured each one in
 Solana's virtual machine (LiteSVM 1.6.6).
 

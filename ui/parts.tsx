@@ -25,7 +25,7 @@ export function VerifierFacts() {
 const PICTURES: { look: Look; title: string; text: string }[] = [
   { look: "open", title: "Not checked", text: "The flower waits. Nobody has checked this proof here yet." },
   { look: "valid", title: "Valid", text: "The verifier accepts the proof. A green ring closes." },
-  { look: "invalid", title: "Invalid", text: "The verifier rejects the proof. The glass breaks." },
+  { look: "invalid", title: "Rejected", text: "The verifier rejects the proof. The glass breaks." },
 ];
 export const Mechanic = () => <figure className="mechanic"><ul>{PICTURES.map((p) => <li key={p.look} data-look={p.look}><Flower look={p.look} still /><h2>{p.title}</h2><p>{p.text}</p></li>)}</ul><figcaption className="note">Illustration. The verifier gives only its answer, so the flower shows no steps in between.</figcaption></figure>;
 

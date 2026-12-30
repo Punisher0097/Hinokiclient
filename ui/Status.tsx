@@ -10,7 +10,7 @@ export function Status() {
   const none: State = { ok: null, text: "" }, [file, setFile] = useState(none), [list, setList] = useState(none), [route, setRoute] = useState(none), [chain, setChain] = useState(none), [bridge, setBridge] = useState(none), [trade, setTrade] = useState(none);
   useEffect(() => {
     fetch(verifier.file).then(async (r) => { if (!r.ok) throw 0; const ok = hex(await crypto.subtle.digest("SHA-256", await r.arrayBuffer())) === verifier.sha256; setFile({ ok, text: ok ? "Loaded. Its SHA-256 is the pinned one." : "The file is not the pinned one. Checks are blocked." }); }).catch(() => setFile({ ok: false, text: "Could not be loaded." }));
-    fetch("/api/receipts").then(async (r) => { const b = await r.json(); setList({ ok: r.ok, text: r.ok ? "Solana devnet answers." : b.error }); }).catch(() => setList({ ok: false, text: "No answer." }));
+    fetch("/api/receipts/prepare").then(async (r) => { const b = await r.json(); setList({ ok: r.ok, text: r.ok ? "Solana devnet answers." : b.error }); }).catch(() => setList({ ok: false, text: "No answer." }));
     call("/api/swap/quote", { dry: true, from: "SOL", to: "ZEC", amount: "1000000000", recipient: PREVIEW.zec, refund: PREVIEW.sol }).then(() => setRoute({ ok: true, text: "NEAR Intents gives a price." })).catch((e) => setRoute({ ok: false, text: words(e) }));
     purseOf("mainnet", PREVIEW.sol).then(() => setChain({ ok: true, text: "Solana answers." })).catch((e) => setChain({ ok: false, text: words(e) }));
     call<{ ok: boolean; why: string | null }>("/api/bridge").then((b) => setBridge({ ok: b.ok, text: b.why ?? "The bridge names our ZEC token." })).catch((e) => setBridge({ ok: false, text: words(e) }));

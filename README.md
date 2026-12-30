@@ -25,7 +25,7 @@ Independent project. Not affiliated with Zcash, Zakura or the authors of Hinoki.
 | `npm run dev` | Local site |
 | `npm test` | Verifier, addresses, prices, orders, and OTC against the real devnet program in memory |
 | `TLS_DIR=<folder> node --experimental-strip-types tests/<name>.e2e.mjs` | One part in a real browser over HTTPS: `site`, `hero`, `check`, `swap`, `trade`, `launch`, `otc`, `receipt`. The folder holds a throwaway `key.pem` and `cert.pem`. Run `npm run build` first. No test sends real money |
-| `node --experimental-strip-types scripts/devnet.ts` | One receipt on the real devnet, on a separate test list. Needs free test SOL |
+| `node --experimental-strip-types scripts/devnet.ts` | One receipt on the real devnet, with a throwaway key, and back again. Its wallet needs free test SOL from https://faucet.solana.com, `KEY_FILE` keeps the key outside the repository |
 | `node scripts/art.mjs` | Draws the sharing picture again |
 | `npm run typecheck`, `npm run build` | Types and production build |
 | `npm run build:verifier` | Rebuilds the verifier. The hash must match `lib/verifier.ts` |
@@ -40,7 +40,7 @@ Independent project. Not affiliated with Zcash, Zakura or the authors of Hinoki.
 - `.env.example`: every key by name, with where to get it
 - `lib/chains.ts`: addresses of other chains. `lib/coins.ts`: the list of coins. `lib/garden.ts`, `ui/coins/tree.ts`: the coins as blossoms on a branch, one petal for each check. `lib/twin.ts`, `tools/twin/`: Zcash Twin
 - `lib/verifier.ts`: pinned commit and file hash
-- `lib/receipt.ts`: the text and the transaction of a receipt. `lib/solana.ts`: devnet, server only
+- `lib/receipt.ts`: the text and the transaction of a receipt. `lib/receipts.ts`: reads receipts from devnet, server only. `ONCHAIN.md`: what a full check on Solana would need
 - `lib/nu9.ts`: what NU9 Watch reads
 - `lib/look.ts`: colours, type, radius
 - `ui/Flower.tsx`: the logo as the answer of a check

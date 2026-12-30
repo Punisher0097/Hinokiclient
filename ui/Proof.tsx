@@ -1,7 +1,7 @@
 "use client";
 // A real check in one press: the official test proof, the original verifier, this browser.
 import { useEffect, useRef, useState } from "react";
-import { breakByte, Checker, CouldNotCheck, loadTest, time, type Result } from "@/lib/checker.ts";
+import { breakBit, Checker, CouldNotCheck, loadTest, time, type Result } from "@/lib/checker.ts";
 import { useShine } from "@/lib/light.ts";
 import { Flower } from "@/ui/Flower.tsx";
 
@@ -19,7 +19,7 @@ export function Proof({ title, children }: { title: string; children?: React.Rea
   const go = async (broken: boolean) => {
     const mine = ++run.current, live = () => run.current === mine; checker.current ??= new Checker(); setBusy(true); showFlower(hero.current);
     try {
-      const input = await loadTest("key-switch-vector0"), c = broken ? breakByte(input.proof, Math.floor(Math.random() * input.proof.length)) : null;
+      const input = await loadTest("key-switch-vector0"), c = broken ? breakBit(input.proof, Math.floor(Math.random() * input.proof.length)) : null;
       const result = await checker.current.check(c ? { ...input, proof: c.proof } : input);
       if (live()) { setOut({ result, at: c?.at }); }
     } catch (e) { if (live()) setOut({ error: e instanceof CouldNotCheck ? e.message : "Something went wrong on this page." }); }
@@ -36,7 +36,7 @@ export function Proof({ title, children }: { title: string; children?: React.Rea
         {busy ? "Checking on your device…" : !out ? "Official test proof. It is not a real user payment."
           : "error" in out ? <><b>Could not check.</b> {out.error}</>
           : out.at === undefined ? <><b>Valid.</b> Official test proof, checked in {time(out.result.ms!)}.</>
-          : <><b>Invalid.</b> We changed byte {out.at.toLocaleString("en-US")}. The verifier rejected the proof.</>}
+          : <><b>Rejected.</b> We changed one bit, in byte {out.at.toLocaleString("en-US")}. The verifier rejected the proof.</>}
       </p>
     </div>
   </section>;

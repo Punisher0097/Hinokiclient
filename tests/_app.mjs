@@ -13,7 +13,7 @@ export async function chain(port, net) {
   const put = (tx) => {
     const m = open(tx), at = 1 + 64 * m.signers; if (mode.refuse) throw { code: -32002, message: 'refused' }; if (done.some((t) => t.signature === m.signature)) return m.signature;
     const r = svm.sendTransaction({ messageBytes: tx.slice(at), signatures: Object.fromEntries(m.keys.slice(0, m.signers).map((k, i) => [k, tx.slice(1 + 64 * i, 65 + 64 * i)])) });
-    if (r instanceof FailedTransactionMetadata) throw { code: -32002, message: 'failed', data: { err: String(r.err()), logs: r.meta().logs() } }; done.push({ signature: m.signature, m }); return m.signature;
+    if (r instanceof FailedTransactionMetadata) throw { code: -32002, message: 'failed', data: { err: String(r.err()), logs: r.meta().logs() } }; done.push({ signature: m.signature, m, time: 1798583400 + done.length * 60 }); return m.signature;
   };
   const account = (a) => { const x = svm.getAccount(a); return x?.exists === false || !x ? null : x; };
   const pack = (x) => ({ data: [Buffer.from(x.data).toString('base64'), 'base64'], owner: x.programAddress ?? x.owner, lamports: Number(x.lamports), executable: x.executable, space: x.data.length }), info = (a) => { const x = account(a); return x && pack(x); };
@@ -21,7 +21,9 @@ export async function chain(port, net) {
     getSignatureStatuses: ([[s]]) => { const t = done.find((t) => t.signature === s); return { value: [t && mode.hold-- <= 0 ? { err: null, confirmationStatus: 'confirmed' } : null] }; },
     getTokenAccountsByOwner: ([owner, { mint }]) => ({ value: [...tokens.values()].filter((t) => t.owner === owner && t.mint === mint).map((t) => ({ pubkey: t.at, account: { data: { parsed: { info: { state: 'initialized', tokenAmount: { amount: String(units(t.at)), decimals: t.decimals } } } } } })) }),
     getAccountInfo: ([a]) => ({ value: info(a) }), getMultipleAccounts: ([list]) => ({ value: list.map(info) }),
-    getSignaturesForAddress: ([a]) => done.filter((t) => t.m.keys.includes(a)).reverse().map((t) => ({ signature: t.signature, err: null })), getTransaction: ([s]) => { const t = done.find((t) => t.signature === s); return t && { transaction: { message: { accountKeys: t.m.keys, instructions: t.m.instructions.map((i) => ({ programIdIndex: t.m.keys.indexOf(i.program), data: base58(i.data) })) } } }; },
+    getFeeForMessage: () => ({ value: mode.fee ?? 5000 }),
+    getSignaturesForAddress: ([a, o]) => done.filter((t) => t.m.keys.includes(a)).reverse().slice(0, o?.limit ?? 1000).map((t) => ({ signature: t.signature, err: t.err ?? null, blockTime: t.time, memo: t.memo ?? (t.m.instructions.filter((i) => i.program.startsWith('Memo')).map((i) => `[${i.data.length}] ${new TextDecoder().decode(i.data)}`).join('; ') || null) })),
+    getTransaction: ([s]) => { const t = done.find((t) => t.signature === s); if (t?.odd) throw { code: -32015, message: 'version' }; return t ? { blockTime: t.time, meta: { err: t.err ?? null }, transaction: { message: { header: { numRequiredSignatures: t.m.signers }, accountKeys: t.m.keys, instructions: t.m.instructions.map((i) => ({ programIdIndex: t.m.keys.indexOf(i.program), accounts: i.accounts, data: base58(i.data) })) } } } : null; },
     simulateTransaction: ([b, o]) => { const tx = new Uint8Array(Buffer.from(b, 'base64')), m = open(tx); return { value: sim(tx, m, o?.accounts?.addresses) }; },
     sendTransaction: ([b]) => put(new Uint8Array(Buffer.from(b, 'base64'))) };
   const sim = (tx, m, watch) => { // the same runtime, but signatures do not count yet

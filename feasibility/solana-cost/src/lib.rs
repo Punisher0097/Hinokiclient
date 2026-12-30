@@ -67,10 +67,16 @@ mod upstream {
     }
 }
 
+#[cfg(not(target_feature = "static-syscalls"))]
 extern "C" {
     fn sol_log_compute_units_();
     fn sol_log_(message: *const u8, len: u64);
 }
+// Newer program formats call the runtime by the Murmur3 hash of the name.
+#[cfg(target_feature = "static-syscalls")]
+unsafe fn sol_log_compute_units_() { core::mem::transmute::<usize, extern "C" fn()>(0x52ba5096)() }
+#[cfg(target_feature = "static-syscalls")]
+unsafe fn sol_log_(message: *const u8, len: u64) { core::mem::transmute::<usize, extern "C" fn(*const u8, u64)>(0x207559bd)(message, len) }
 
 const N: u64 = 100;
 

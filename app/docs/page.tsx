@@ -72,12 +72,14 @@ export default function Docs() {
       <li>Earlier swaps are kept only in this browser. Used Zcash addresses are kept as salted hashes. You can clear both.</li>
       <li>&quot;Check an address&quot; and &quot;Check a proof&quot; send nothing.</li>
     </ul>
-    <h2>Receipts</h2>
+    <h2 id="receipts">Receipts</h2>
     <ul>
-      <li>A receipt is a short public text on Solana devnet, signed by your wallet. It names the result and the SHA-256 of the proof, its public data and the verifier. The proof itself is not uploaded.</li>
-      <li>This receipt records a check made in your browser. Solana did not verify the proof.</li>
-      <li>Anyone can write a receipt, also a wrong one. It shows what a wallet claims, not what is true.</li>
-      <li>Checking is free and needs no wallet. A small token burn per receipt is <b>planned</b>. It is not built, and there is no token yet.</li>
+      <li>After a check you can leave a receipt: one line of text in a Solana memo, signed by your wallet. Today this runs on devnet, a test network.</li>
+      <li>This receipt records a check made in a browser. Solana did not verify the proof.</li>
+      <li>The line is <code>hinoki-receipt v1 | proof type | SHA-256 of the checked proof | valid or rejected | verifier commit | browser check</code>. If one bit was changed for a test, the line ends with <code>| 1 bit changed, byte 21000</code>. Bytes are counted from 0.</li>
+      <li>It does not name the public data. So a rejected proof can also mean that somebody used other public data.</li>
+      <li>Anyone can write such a line by hand, also a wrong one. A receipt is a claim of its signer. Run the check again to see for yourself.</li>
+      <li>Your wallet address and the receipt are public, and nobody can delete them. The proof itself is not uploaded. We add no fee.</li>
     </ul>
     <h2>Version</h2><VerifierFacts />
     <Nu9 />

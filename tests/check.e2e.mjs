@@ -16,7 +16,7 @@ try {
     await prepare?.(page); await page.goto(URL_, { waitUntil: 'networkidle' });
     const ends = async (state) => { await page.waitForFunction(() => !['busy', 'idle'].includes(document.querySelector('.result').dataset.state), null, { timeout: 45000 }); assert.equal(await page.locator('.result').getAttribute('data-state'), state, await page.locator('.result').innerText()); return page.locator('.result').innerText(); };
     const shot = async (name) => { if (shots) { await page.waitForTimeout(300); await page.screenshot({ path: `${shots}/${name}.png`, fullPage: true }); } };
-    return { context, page, problems, sent, ends, shot, check: () => page.click('text="Check proof"'), smash: () => page.click('text="Change one byte and check"') };
+    return { context, page, problems, sent, ends, shot, check: () => page.click('text="Check proof"'), smash: () => page.click('text="Change one bit and check"') };
   };
   // Both test proofs, whole and broken, on three screens.
   for (const [size, options] of [['desktop', { viewport: { width: 1440, height: 900 } }], ['phone', devices['iPhone 15']], ['small', { viewport: { width: 320, height: 640 } }]]) {

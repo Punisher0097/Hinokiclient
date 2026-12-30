@@ -26,12 +26,18 @@ export function read(code: unknown, ms: number): Result {
   throw new CouldNotCheck("The verifier could not start.");
 }
 
-/** A copy of the proof with one byte changed. The new value always differs. */
-export function breakByte(proof: Uint8Array, at: number, random = crypto.getRandomValues(new Uint8Array(1))[0]) {
-  if (!Number.isInteger(at) || at < 0 || at >= proof.length) throw new RangeError("No such byte");
-  const changed = proof.slice(), from = proof[at], to = from ^ (1 + (random % 255));
-  changed[at] = to;
-  return { proof: changed, at, from, to };
+export const sha256 = async (b: Uint8Array) => [...new Uint8Array(await crypto.subtle.digest("SHA-256", b as BufferSource))].map((n) => n.toString(16).padStart(2, "0")).join("");
+export type Change = { at: number; from: number; to: number };
+/** A copy of the proof with exactly one bit changed, in the byte `at`. */
+export function breakBit(proof: Uint8Array, at: number, bit = crypto.getRandomValues(new Uint8Array(1))[0] & 7): { proof: Uint8Array } & Change {
+  if (!Number.isInteger(at) || at < 0 || at >= proof.length || !Number.isInteger(bit) || bit < 0 || bit > 7) throw new RangeError("No such bit");
+  const changed = proof.slice(), from = proof[at], to = from ^ (1 << bit); changed[at] = to; return { proof: changed, at, from, to };
+}
+/** The exact bytes that a receipt names, or null. A receipt tells the changed byte but not the bit, so all eight are tried against its SHA-256. */
+export async function rebuild(proof: Uint8Array, want: string, at: number | null): Promise<{ proof: Uint8Array; change?: Change } | null> {
+  if (at === null) return (await sha256(proof)) === want ? { proof } : null;
+  if (at < proof.length) for (let bit = 0; bit < 8; bit++) { const { proof: p, ...change } = breakBit(proof, at, bit); if ((await sha256(p)) === want) return { proof: p, change }; }
+  return null;
 }
 
 export const time = (ms: number) => ms < 1000 ? `${Math.max(1, Math.round(ms))} ms` : `${(ms / 1000).toFixed(2)} s`;

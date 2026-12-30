@@ -22,8 +22,8 @@ export const site = {
   ],
   steps: [
     { title: "Pick a proof", text: "Use a test proof or open a proof file. It stays on your device." },
-    { title: "Your browser checks it", text: "The original Hinoki verifier runs on your device and answers valid or invalid." },
-    { title: "Change one byte", text: "Break the proof yourself and check it again. The verifier has to reject it." },
+    { title: "Your browser checks it", text: "The original Hinoki verifier runs on your device and answers valid or rejected." },
+    { title: "Change one bit", text: "Break the proof yourself and check it again. The verifier has to reject it." },
   ],
   disclaimer: "Independent project. Not affiliated with Zcash, Zakura or the authors of Hinoki. Experimental software, not audited.",
 };
