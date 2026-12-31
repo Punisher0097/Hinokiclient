@@ -7,7 +7,7 @@ export const site = {
   headline: "Quantum-safe proofs for Zcash, checked by you.",
   subline: "Hinoki is a candidate for quantum-safe proofs in Zcash. Run its original verifier in your browser.",
   domain: "www.hinokiterminal.fun",         // the address without www leads here
-  ca: null as string | null, // null = "CA soon" everywhere. Never put a placeholder address here.
+  ca: "A1tSMi3hbR9eP7RBC5poYk8dBe2tVTqoEG68D5Hbpump" as string | null, // null = "CA soon" everywhere. Never put a placeholder address here.
   x: "https://x.com/Hinokiterminal",
   github: "https://github.com/Punisher0097/hinokiclient" as string | null,          // null = no button. Only a link that everybody can open: a private repository answers 404.
   launched: true,                         // false = search engines are told to stay away
