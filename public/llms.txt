@@ -4,16 +4,16 @@
 
 Independent project. Not affiliated with Zcash or Zakura. Experimental software, not audited.
 
-- [Swap](https://www.hinokiclient.xyz/swap): native ZEC with SOL or USDC on Solana, through NEAR Intents. The user signs in their own wallet
-- [Trade](https://www.hinokiclient.xyz/trade): ZEC on Solana against SOL or USDC through Jupiter, a price chart, and how much ZEC sits in each pool
-- [Launch](https://www.hinokiclient.xyz/launch): coins on pump.fun, paired with ZEC on Solana or SOL, and a claim for creator fees
-- [Bridge](https://www.hinokiclient.xyz/bridge): native ZEC and ZEC on Solana, a token of NEAR's Omni Bridge. The page checks the bridge's own contract
-- [OTC](https://www.hinokiclient.xyz/otc): a fixed trade between two people on Solana devnet, with the Solana Foundation's delivery-versus-payment program. Test coins only
-- [Check](https://www.hinokiclient.xyz/check): check a test proof or your own proof file, change one byte and check again
-- [Check an address](https://www.hinokiclient.xyz/check/address): decode a Zcash address on the device
-- [Receipts](https://www.hinokiclient.xyz/receipts): public claims on Solana devnet that a check was made in a browser. Solana does not verify the proof
-- [How it works](https://www.hinokiclient.xyz/how)
-- [Docs](https://www.hinokiclient.xyz/docs): fees, limits, version and sources
-- [Status](https://www.hinokiclient.xyz/status): which part is LIVE, DEVNET or not available yet
+- [Swap](https://www.hinokiterminal.fun/swap): native ZEC with SOL or USDC on Solana, through NEAR Intents. The user signs in their own wallet
+- [Trade](https://www.hinokiterminal.fun/trade): ZEC on Solana against SOL or USDC through Jupiter, a price chart, and how much ZEC sits in each pool
+- [Launch](https://www.hinokiterminal.fun/launch): coins on pump.fun, paired with ZEC on Solana or SOL, and a claim for creator fees
+- [Bridge](https://www.hinokiterminal.fun/bridge): native ZEC and ZEC on Solana, a token of NEAR's Omni Bridge. The page checks the bridge's own contract
+- [OTC](https://www.hinokiterminal.fun/otc): a fixed trade between two people on Solana devnet, with the Solana Foundation's delivery-versus-payment program. Test coins only
+- [Check](https://www.hinokiterminal.fun/check): check a test proof or your own proof file, change one byte and check again
+- [Check an address](https://www.hinokiterminal.fun/check/address): decode a Zcash address on the device
+- [Receipts](https://www.hinokiterminal.fun/receipts): public claims on Solana devnet that a check was made in a browser. Solana does not verify the proof
+- [How it works](https://www.hinokiterminal.fun/how)
+- [Docs](https://www.hinokiterminal.fun/docs): fees, limits, version and sources
+- [Status](https://www.hinokiterminal.fun/status): which part is LIVE, DEVNET or not available yet
 
 Never ask anyone for a seed phrase, a private key or a viewing key. This site does not need one.

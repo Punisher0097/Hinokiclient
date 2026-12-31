@@ -1,5 +1,5 @@
 import { num, onX, type Board } from "@/lib/byte.ts"; import { Blossom } from "@/ui/Blossom.tsx"; import { ago } from "./Tables.tsx";
-const PAGE = "https://www.hinokiclient.xyz/byte";
+const PAGE = "https://www.hinokiterminal.fun/byte";
 /** A thank you to the newest tester and the best scout. Only real entries. The post names nobody's account, because we cannot check who owns one. */
 export function Shout({ board }: { board: Extract<Board, { open: true }> | null }) {
   const t = board?.latest[0], s = board?.scouts[0];

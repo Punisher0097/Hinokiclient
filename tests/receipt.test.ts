@@ -48,7 +48,7 @@ test("damaged and foreign transactions are refused", () => {
 });
 test("links, signatures and addresses are told apart", () => {
   const tx = base58(new Uint8Array(64).fill(9)), w = wallet().address;
-  for (const t of [tx, `  ${tx}\n`, `https://solscan.io/tx/${tx}?cluster=devnet`, `https://explorer.solana.com/tx/${tx}?cluster=devnet`, `https://www.hinokiclient.xyz/receipts?tx=${tx}`]) assert.deepEqual(target(t), { tx }, t);
+  for (const t of [tx, `  ${tx}\n`, `https://solscan.io/tx/${tx}?cluster=devnet`, `https://explorer.solana.com/tx/${tx}?cluster=devnet`, `https://www.hinokiterminal.fun/receipts?tx=${tx}`]) assert.deepEqual(target(t), { tx }, t);
   for (const t of [w, ` ${w} `, `https://solscan.io/account/${w}?cluster=devnet`]) assert.deepEqual(target(t), { wallet: w }, t);
   for (const t of ["", "hello", "https://solscan.io/", tx.slice(0, 60), "x".repeat(700), `${w} ${w.slice(1)}`]) assert.equal(target(t), null, t);
 });

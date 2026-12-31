@@ -2,7 +2,7 @@
 
 Quantum-safe proofs for Zcash, checked by you. Hinoki is a candidate for quantum-safe proofs in Zcash, and this site runs its original verifier in your browser. The tools for ZEC (swap, trade, launch) support that.
 
-Status: public since 30 December 2026 on https://www.hinokiclient.xyz. Test versions stay behind a login. The label of every part is in `lib/features.ts` and shown on `/status`.
+Status: public since 30 December 2026 on https://www.hinokiterminal.fun. Test versions stay behind a login. The label of every part is in `lib/features.ts` and shown on `/status`.
 
 | Page | What it does | Runs on |
 | --- | --- | --- |

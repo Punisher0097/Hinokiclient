@@ -2,7 +2,7 @@
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { site } from "../site.config.ts";
 const bad: string[] = [], hand: string[] = []; const need = (ok: unknown, m: string) => { if (!ok) bad.push(m); };
-need(site.domain === "www.hinokiclient.xyz", "domain is wrong");
+need(site.domain === "www.hinokiterminal.fun", "domain is wrong");
 need((readFileSync(new URL("../public/llms.txt", import.meta.url), "utf8").match(/\]\(https:\/\/[^/)]+/g) ?? []).every((l) => l === `](https://${site.domain}`), "llms.txt names another domain");
 need(site.x === "https://x.com/Hinokiterminal", "X link is wrong");
 need(site.launched, "launched is still false (search engines stay away)");
